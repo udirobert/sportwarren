@@ -194,3 +194,21 @@ Plan: `bdb-2027/docs/strategy.md`.
 Note the honest tension: the host asks entrants to focus on **one** position
 group or drill, and this entry covers five hypotheses across five position
 groups. The defence is that position-specificity is the finding.
+
+### Field intel and v1.2 (2026-12-03)
+
+Competition research (web + GitHub + the live Kaggle tabs) is recorded at
+`bdb-2027/docs/competition-intel-2026-12.md`: 860 teams, a quiet visible
+field, two strong seen competitors — PatrickMockridge (dollar-denominated
+free-agent chain) and Jay Kelley's "Cut Force" (route-level cornering metric,
+r = 0.23, which tensions our COD null from a different level of measurement).
+Historical winners = one crisp question + one named metric + great
+presentation. Assessed odds: **paid place ~10–15%, finalist ~5–8%**.
+
+The v1.2 upgrades that follow (both live on Kaggle, resubmitted via Update
+Submission): the protocol table is now the named **Combine Translation
+Protocol**, and the COD null states its scope (pooled, position-stratified,
+construct-level) in one sentence so it cannot be read broader than the
+evidence. Word count 1,996 by the most conservative count (tables and captions
+included). Standing items until Jan 6: a human glance at the rendered writeup
+and periodic Discussion-tab checks for host clarifications.
