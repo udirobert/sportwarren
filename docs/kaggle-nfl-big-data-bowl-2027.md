@@ -147,5 +147,26 @@ same receiver ranks similarly in both (r = +0.56), and the draft null holds
 inside each shell separately. H1–H3 are nulls with a measured detection floor
 (r ≈ 0.28) that makes them informative rather than ambiguous.
 
-Writeup: `bdb-2027/docs/submission.md` (1,835 words) + `docs/appendix.md`.
-Reproduce with the eight numbered scripts in `bdb-2027/scripts/`.
+Writeup: `bdb-2027/docs/submission.md` (2,000 words, the cap) +
+`docs/appendix.md`. Reproduce with the eight numbered scripts in
+`bdb-2027/scripts/`.
+
+### Format reality (2026-12-02)
+
+The research is done; the packaging is not, and the packaging is scored. Two
+pass/fail gates (combine→NFL linkage, and *an attached public Kaggle Notebook
+plus embedded visuals*), then a weighted rubric: **Football 30%, Data Science
+30%, Writeup 20%, Visualization 20%**, capped at 2,000 words and **fewer than
+10** tables or figures. Prizes are $45,000 per track — three finalists at
+$10,000, three runners-up at $5,000 — plus a $10,000 Grand Prize that requires
+presenting in person at the Combine. 859 teams as of 2026-12-02.
+
+Current state fails Gate 2 (no notebook) and scores ~0 on Visualization
+(9 tables, 0 figures). Estimated weighted score 5.5/10; shipping the notebook
+and converting tables to figures is worth ~+2.3 points and costs about five
+days. Rubric detail and provenance: `bdb-2027/docs/competition-format.md`.
+Plan: `bdb-2027/docs/strategy.md`.
+
+Note the honest tension: the host asks entrants to focus on **one** position
+group or drill, and this entry covers five hypotheses across five position
+groups. The defence is that position-specificity is the finding.
