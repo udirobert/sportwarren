@@ -1,0 +1,149 @@
+# Kaggle — NFL Big Data Bowl 2027
+
+**Competition:** [NFL Big Data Bowl 2027](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027)
+**Prize:** $100,000 · **Entry deadline:** 2027-01-06 (confirm final timeline on the rules page)
+**Tracks:** Open + University
+
+## Task
+
+Find non-obvious, actionable linkages between **10 Hz NFL Scouting Combine sensor
+tracking** (position, speed, acceleration, deceleration, change of direction) and
+players' **regular-season NFL game performance**. This is an analytics competition —
+the deliverable is a framework/metrics/writeup for coaches and scouts, not a
+tabular leaderboard.
+
+## Why SportWarren
+
+SportWarren is already a sports-performance data platform (match records,
+peer-rating consensus, formations). Panna (match-event intelligence) lives under
+the same umbrella. The Big Data Bowl is the same problem class at elite level:
+turn raw performance signals into scout-facing ratings.
+
+Supporting references (not the host project):
+- `imperfect-form` — camera pose/movement kinematics; its "measure what the body
+  actually did" pipeline is the closest existing movement-feature code.
+- `vertiqal` — MediaPipe pose feature extraction (cadence, foot strike,
+  overstride) — reusable patterns for kinematic feature engineering.
+
+## Workstreams
+
+1. **Sensor feature pipeline** — parse Combine tracking into per-drill movement
+   metrics: top speed, accel/decel profiles, change-of-direction sharpness,
+   separation into breaks, body control. Reuse pose/kinematics feature ideas
+   from imperfect-form/vertiqal.
+2. **Outcome linkage** — join Combine athletes to NFL regular-season tracking
+   outcomes (snap counts, per-play grades, PFR-style proxies provided by the
+   comp). Build position-stratified models (DB, WR, LB, etc.).
+3. **Scout-facing artifact** — a "combine metric → projected performance" view;
+   SportWarren's rating-consensus UX is the template for presenting it.
+4. **Writeup** — the comp scores analytical insight; document negative results
+   (kaggriculture/kyotos postmortem style: honest, dated, one place).
+
+## Submission path
+
+Kaggle analytics track: writeup + supporting code/notebook on Kaggle. Check
+rules for the University track (may require .edu affiliation).
+
+## Timeline
+
+- Now → Jan 6: enter competition, EDA on Combine + game tracking data.
+- Jan: feature pipeline + linkage models.
+- After entry deadline: analysis + writeup (confirm competition end date on the
+  rules page before scheduling).
+
+## Strategy (grounded in kytos VCC 2026 postmortem)
+
+- **Decompose the judged score.** The deliverable is insight quality, not a
+  metric — treat each claimed linkage (metric novelty, position-specificity,
+  scout-actionability) as its own component needing evidence, like the six VCC
+  metrics. No linkage ships without its own validation story.
+- **Measurement-grade features, not raw correlations.** Per-athlete movement
+  features with uncertainty (the LFC+SE analog), position-stratified — not
+  end-to-end trajectory models.
+- **Harvest all data, incl. public bulk.** Use everything the comp provides
+  *plus* public NFL tracking (nflverse, Next Gen Stats public sets) — the
+  FlowState lesson: half the winning data was bulk screens nobody thought
+  counted.
+- **GBM-on-features before deep learning** — methods gap, not resources gap.
+- **Probe discipline:** pre-register hypotheses, hold out players/seasons for
+  validation, honest run log, one place for facts.
+- **Cut fast:** if a linkage family shows no signal in days, close the axis —
+  don't knob-sweep (the k008–k011 dispersion sweep lesson).
+
+## Research findings (Tavily sweep, 2026-11-22)
+
+**Winner playbook (2024 champion Matt Chang et al.):**
+- Read previous BDB submissions *first* — calibrate what the NFL rewards and
+  reuse visualization/submission conventions. Discussion-forum kernels are
+  fair game ("don't reinvent the wheel").
+- Know the data's caveats before modeling (filtered play sets, tracking start
+  times, ID errors — they found a Robby Anderson/Robbie Anderson mixup).
+- **Keep it simple:** their neural net overfit; XGBoost generalized better.
+  ~9 weeks of tracking data is *not* big data for NNs.
+- Verify twice: technical (held-out test) **and football-sense** (judges are
+  NFL staff). Writeup is 2000 words — selective, audience-first.
+
+**Expert guidance (Ron Yurko, statthinksportsanalytics):**
+- Always report **base rates**; compare against a simple lasso/logistic model
+  on tracking features before claiming model value.
+- Report **uncertainty**: k-fold CV means + standard errors.
+- The differentiator isn't prediction accuracy — it's **what you do with the
+  model output** downstream. SumerSports published a transformer arch +
+  tutorial for BDB tracking data.
+
+**Data:** `nflverse/ngs-data` + `nflreadpy` for public NFL tracking; comp
+provides Combine + regular-season tracking.
+
+## Compute placement (space-constrained Mac)
+
+This Mac is storage/compute constrained — **all heavy work is remote** (Modal
+first per kytos' compute order; Nebius as GPU overflow). Local = docs, small
+feature prototyping on sampled plays only.
+
+- **Remote:** bulk tracking-data download + feature extraction (Combine +
+  regular-season tracking is tens of GB), full-corpus GBM training runs,
+  trajectory visualization batch jobs.
+- **Local OK:** pandas on a few sampled games, scorer/metric unit tests,
+  writeup drafting.
+- Modal volumes for the processed feature store so notebooks reference it
+  instead of re-deriving (kaggriculture pattern).
+
+## Publication phases (competition-IP boundary)
+
+This is a private product repo — the Kaggle work should live in a scratch
+subdirectory or branch, not the main tree. Two axes matter: **credentials**
+(never commit data dumps or keys — standard hygiene) and **competition
+disclosure timing**.
+
+| Phase | Public | Private/local |
+|---|---|---|
+| **During comp** | Nothing method-revealing. BDB is judged on a written submission, not a public notebook — there is no rules-mandated disclosure | Tracking-data derivatives, engineered features, model results, draft writeup sections |
+| **At submission** | The BDB submission itself (writeup + notebook) is the intended public artifact — that's the competition's whole format | Intermediate failed experiments stay local unless they support the writeup |
+| **Post-comp** | The movement→performance analytics module can ship as a SportWarren feature; publishable writeup already exists | Nothing |
+
+Note: BDB rules allow use of public discussion-forum kernels — reading prior
+submissions is expected (winner advice). *Reusing* their code in your own
+submission is a judgment call per rules; cite what you borrow.
+
+## Evolution
+
+SportWarren gains a movement→performance analytics module that later feeds its
+amateur-football ratings — the same "signals → consensus rating" loop, different
+population.
+
+## Status (2026-12-02)
+
+Work lives in `/Users/udingethe/Dev/bdb-2027` (separate git repo; data
+gitignored, heavy extraction on Modal). **Not** in this tree, per the IP
+boundary above.
+
+All five registered hypotheses are tested. Headline: combine movement transfers
+to in-game movement **for defensive linemen only** (`top_speed` r = +0.487,
+`smoothness` +0.430, `accel_burst` +0.428, 3 of 44 tests surviving Bonferroni);
+the 3-cone / shuttle family transfers nowhere; route separation is a reliable
+skill (0.80) that neither the draft nor the combine can see. H1–H3 are nulls
+with a measured detection floor (r ≈ 0.28) that makes them informative rather
+than ambiguous.
+
+Writeup: `bdb-2027/docs/submission.md` (1,835 words) + `docs/appendix.md`.
+Reproduce with the eight numbered scripts in `bdb-2027/scripts/`.
