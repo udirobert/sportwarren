@@ -141,9 +141,11 @@ All five registered hypotheses are tested. Headline: combine movement transfers
 to in-game movement **for defensive linemen only** (`top_speed` r = +0.487,
 `smoothness` +0.430, `accel_burst` +0.428, 3 of 44 tests surviving Bonferroni);
 the 3-cone / shuttle family transfers nowhere; route separation is a reliable
-skill (0.80) that neither the draft nor the combine can see. H1–H3 are nulls
-with a measured detection floor (r ≈ 0.28) that makes them informative rather
-than ambiguous.
+skill (0.80) that neither the draft nor the combine can see, and it survives the
+coverage objection — both shells are reliable alone (man 0.66, zone 0.82), the
+same receiver ranks similarly in both (r = +0.56), and the draft null holds
+inside each shell separately. H1–H3 are nulls with a measured detection floor
+(r ≈ 0.28) that makes them informative rather than ambiguous.
 
 Writeup: `bdb-2027/docs/submission.md` (1,835 words) + `docs/appendix.md`.
 Reproduce with the eight numbered scripts in `bdb-2027/scripts/`.
