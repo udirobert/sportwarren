@@ -171,14 +171,21 @@ plus embedded visuals*), then a weighted rubric: **Football 30%, Data Science
 $10,000, three runners-up at $5,000 — plus a $10,000 Grand Prize that requires
 presenting in person at the Combine. 859 teams as of 2026-12-02.
 
-As of 2026-12-02 the local artifact passes everything the rubric checks:
-embedded visuals (6 figures), the notebook (built and verified end-to-end),
-the writeup at 1,613 words with a per-position protocol table and a
-"what we got wrong" audit section. Estimated weighted score ~7.8/10 *once
-uploaded*. What still fails: the notebook is not yet on Kaggle, no track is
-selected, nothing is submitted. Remaining work is upload + track + an early
-insurance submission — hours, not days. Rubric detail and provenance:
-`bdb-2027/docs/competition-format.md`. Plan: `bdb-2027/docs/strategy.md`.
+As of 2026-12-03 the **v1 entry is submitted** to the Open Track
+(account `papajams`): the writeup (three-beat thesis, 1,613 words,
+6 figures + 3 tables, two attached files), and a public notebook that
+runs COMPLETE on Kaggle (~7 min against the mounted competition data,
+all six figures and every headline number rebuilt). Both pass/fail
+gates pass; the entry is scored. Getting the notebook to run on Kaggle
+took two environment fixes no local check could catch — batch commits
+mount competition data one level deeper than the editor's interactive
+sessions, and papermill rejects `%%writefile` with an empty body — both
+fixed in `scripts/10_build_notebook.py`. The improvement backlog for v2
+is recorded in `bdb-2027/docs/strategy.md`: reconcile one
+library-version drift in the planted-signal numbers, lift the
+career-snaps ladder into the notebook, and a final render read-through.
+Rubric detail and provenance: `bdb-2027/docs/competition-format.md`.
+Plan: `bdb-2027/docs/strategy.md`.
 
 Note the honest tension: the host asks entrants to focus on **one** position
 group or drill, and this entry covers five hypotheses across five position
