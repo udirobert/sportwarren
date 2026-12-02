@@ -180,10 +180,14 @@ gates pass; the entry is scored. Getting the notebook to run on Kaggle
 took two environment fixes no local check could catch — batch commits
 mount competition data one level deeper than the editor's interactive
 sessions, and papermill rejects `%%writefile` with an empty body — both
-fixed in `scripts/10_build_notebook.py`. The improvement backlog for v2
-is recorded in `bdb-2027/docs/strategy.md`: reconcile one
-library-version drift in the planted-signal numbers, lift the
-career-snaps ladder into the notebook, and a final render read-through.
+fixed in `scripts/10_build_notebook.py`. The v2 backlog is resolved
+(2026-12-03, same day): the notebook now carries the career-snaps ladder
+as section 7, every headline number in the writeup matches what the
+public notebook prints on Kaggle's runtime (two GBM cells and the
+planted-signal ratio drifted in the last decimal with library versions,
+and the writeup now quotes the notebook — the canonical public artifact),
+and the submission was updated via Kaggle's Update Submission. All four
+backlog items are closed in `bdb-2027/docs/strategy.md`.
 Rubric detail and provenance: `bdb-2027/docs/competition-format.md`.
 Plan: `bdb-2027/docs/strategy.md`.
 
