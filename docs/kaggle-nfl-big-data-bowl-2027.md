@@ -227,3 +227,8 @@ n = 85). Integrated into the submission as notebook section 7 (v9, COMPLETE,
 numbers printed and greppable) and a labeled-exploratory §3 passage; word
 count 1,975 on Kaggle by the most conservative count. The entry now answers
 the strongest visible competitor on evidence rather than scope language.
+
+All three v1.3 items are closed as of 2026-12-03: item 3 (public discussion
+post of the metric trap, thread 764565) shipped after verifying the
+cross-file unit split — `dis` is metres in combine_tracking but yards in
+game_tracking (median ratio to the x/y step: 0.914 vs 0.9995).
