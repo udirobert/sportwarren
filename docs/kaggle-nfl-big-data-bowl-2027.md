@@ -212,3 +212,18 @@ construct-level) in one sentence so it cannot be read broader than the
 evidence. Word count 1,996 by the most conservative count (tables and captions
 included). Standing items until Jan 6: a human glance at the rendered writeup
 and periodic Discussion-tab checks for host clarifications.
+
+### v1.3 (2026-12-03): the route level, tested
+
+Two odds-improving analyses ran and are committed to `bdb-2027`. The DL
+career-value test is null (movement adds nothing to career snaps even at the
+one position where it transfers to games — GBM ΔR² −0.029, t −3.37). The
+route-level cornering test — the highest-value item, rebuilt at a visible
+competitor's ("Cut Force") level of measurement — found route cornering is a
+stable trait (reliability 0.685) that the combine's COD family does not
+predict at all (only Bonferroni-significant cell sign-flipped, −0.254) and
+that tracks separation only suggestively (partial r +0.22, below the floor at
+n = 85). Integrated into the submission as notebook section 7 (v9, COMPLETE,
+numbers printed and greppable) and a labeled-exploratory §3 passage; word
+count 1,975 on Kaggle by the most conservative count. The entry now answers
+the strongest visible competitor on evidence rather than scope language.
