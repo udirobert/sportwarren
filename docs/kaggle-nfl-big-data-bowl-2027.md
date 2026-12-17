@@ -133,7 +133,7 @@ population.
 
 ## Status (2026-12-02)
 
-Work lives in `/Users/udingethe/Dev/bdb-2027` (separate git repo; data
+Work lives in `/Users/udingethe/Dev/research/bdb-2027` (separate git repo; data
 gitignored, heavy extraction on Modal). **Not** in this tree, per the IP
 boundary above.
 

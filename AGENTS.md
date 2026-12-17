@@ -402,6 +402,22 @@ The closed-loop ecosystem (`docs/flywheel.md`) bound together by:
 - Sentry for monitoring
 - Vercel deployment
 
+### Infrastructure accounts
+- **Neon (Postgres):** account `sportwarrenapp@gmail.com`, project `sportwarren`
+  (`late-glitter-24230075`, aws-eu-west-2). The previous `ep-orange-sea` project is
+  gone. `DATABASE_URL` / `DATABASE_DIRECT_URL` in `.env` point at it; manage with
+  `npx neonctl` (profile DEFAULT, OAuth).
+- **Migrations were squashed 2026-12-17** into a single baseline
+  (`prisma/migrations/20260307000000_baseline`) generated from the live DB —
+  the old 46-migration history had drift (duplicate prediction-table creates,
+  `platform_identities` never created by any migration) that made fresh
+  `migrate deploy` replays fail. Old files remain in git history. Any
+  *other* database still carrying the old `_prisma_migrations` rows must have
+  them replaced with the baseline row (checksum = sha256 of migration.sql)
+  before `migrate deploy` will run cleanly.
+- **Netlify:** account `sportwarrenapp@gmail.com`. The `sportwarren-56` hackathon
+  demo site was deleted 2026-12-17; `civicord-morning-sportwarren` remains.
+
 ### AI tooling
 - GitHub Copilot (inline autocomplete + Copilot Chat) is used for day-to-day development
   assistance alongside other agents. Treat Copilot suggestions as drafts to review, not

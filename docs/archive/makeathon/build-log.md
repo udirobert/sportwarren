@@ -537,7 +537,7 @@ relative to `cwd`, so the new release booted with `[PM2][ERROR]
 Error: Script not found`.
 
 Root cause appears to be the build's CWD: my primary working tree is
-at `/Users/udingethe/Dev/sportwarren/` (uppercase D). macOS APFS is
+at `/Users/udingethe/Dev/products/sportwarren/` (uppercase D). macOS APFS is
 case-insensitive but case-preserving — Bash and other tools read the
 preserved case, and Next.js 16.2's standalone tracer captured the
 literal case in chunk names. Previous builds were presumably run from
