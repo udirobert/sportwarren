@@ -71,17 +71,21 @@ Wi-Fi or a machine without the full Next.js app installed.
 
 ## Two minutes at the table
 
+After the judge chooses, use the right arrow key or the yellow button to
+advance. Downloads and investigation details are optional.
+
 1. **0:00** - Hand the judge the decision at 1-1. Either choice asks the
    same question: **Did England take control?** The model sees elapsed
    events with team and player aliases, not the final score.
-2. **0:20** - Open **Show work**. Follow the actual tool calls, not a
-   scripted progress animation. Select a cited chance to see its build-up.
-3. **0:50** - Compare 12:52 either side of Palmer's goal. Spain's completed
+2. **0:20** - Compare 12:52 either side of Palmer's goal. Spain's completed
    passes starting in the middle third rise from 12 to 45. England's fall
    from 20 to 8. That's evidence of circulation, not a measure of pressing.
+3. **0:50** - Choose **See how we know**. Connect the Claude verdict to
+   the ClickHouse rolling windows and Langfuse trace. **Inspect each step**
+   expands the investigation without leaving the presentation.
 4. **1:15** - Choose **Play the next minute**. Watch the final possession,
    then compare the result to the earlier answer. Save the moment.
-5. **1:40** - Pick **From Berlin to Tuesday night**. This labelled example
+5. **1:40** - Pick **Take it to six-a-side**. This labelled example
    uses fictional players, not a private squad. In the integrated app,
    **Ask the scoresheet** opens the same panel used by real groups.
    A tally supports **Who scored?**, not **When did it change?**

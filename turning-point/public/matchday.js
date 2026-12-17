@@ -33,10 +33,9 @@ export function mountMatchday(root, {
   <div class="md-copy">
     <p class="md-dateline">BERLIN · EURO 2024 FINAL · 85:00</p>
     <h2 class="md-h">YOU&rsquo;RE IN THE<br><em>ENGLAND</em> DUGOUT.</h2>
-    <p class="md-sub">I need you to make a decision. It&rsquo;s the 85th minute. Palmer&rsquo;s made it 1&ndash;1. What do you do?</p>
-    <div class="md-pick">Make your call <span aria-hidden="true">&#10549;</span></div>
+    <p class="md-sub">Palmer made it 1&ndash;1. Five minutes left. Do you push for a winner or play for extra time?</p>
     <div class="md-choices">
-      <button type="button" class="md-choice md-choice-go" data-md="go">Go for it</button>
+      <button type="button" class="md-choice md-choice-go" data-md="go">Go for the win</button>
       <button type="button" class="md-choice md-choice-hold" data-md="hold">Hold the line</button>
     </div>
     <button type="button" class="md-ask-first" data-md="ask">Ask the analyst first</button>
@@ -52,28 +51,26 @@ export function mountMatchday(root, {
 </section>
 <section class="md-act" data-act="2" hidden>
   <p class="md-dateline"><span data-md="call"></span> · Evidence locked at 85:00</p>
-  <p class="md-sub">Everyone remembers Palmer&rsquo;s equaliser.<br>England were level. Were they in control?</p>
+  <p class="md-sub">England were level. Who controlled midfield?</p>
   <p class="md-source" data-md="source"></p>
   <div class="md-counter"><strong><span data-md="nowS">–</span> : <span data-md="nowE">–</span></strong><span class="md-counter-l">Midfield passes since Palmer · 12 min 52 sec</span></div>
   <div class="md-bars"><i data-md="barS"></i><i data-md="barE"></i></div>
   <p class="md-before">Same window before: <span data-md="prev"></span><br>Since the equaliser · Shots <span data-md="shots"></span> · Box entries <span data-md="entries"></span></p>
   <h2 class="md-h md-h-cream" data-md="title"></h2>
   <p class="md-body" data-md="body"></p>
-  <div class="md-choices">
-    <button type="button" class="md-t-btn" data-md="work">Show work</button>
-    <button type="button" class="md-choice md-choice-go" data-md="play">Let&rsquo;s see what happened next &rarr;</button>
-  </div>
-  <aside data-md="workPanel" class="md-work" hidden>
-    <p>INVESTIGATION · THROUGH 85:00</p>
+</section>
+<section class="md-act md-method" data-act="method" hidden>
+  <div class="md-method-inner">
+    <p class="md-dateline">85:00 &middot; No hindsight</p>
+    <h2 class="md-h">How the analyst reached that verdict</h2>
     <div class="md-explain" data-md="explain"></div>
     <dl class="md-partners">
       <div><dt>Anthropic</dt><dd data-md="claudeRole"></dd></div>
       <div><dt>ClickHouse</dt><dd data-md="chRole"></dd></div>
       <div><dt>Langfuse</dt><dd data-md="lfRole"></dd></div>
     </dl>
-    <button type="button" class="md-t-btn" data-md="back">Back to the verdict</button>
-    <ol data-md="findings"></ol>
-  </aside>
+    <details class="md-audit"><summary>Inspect each step</summary><ol data-md="findings"></ol></details>
+  </div>
 </section>
 <section class="md-act" data-act="3" hidden>
   <div class="md-clockbadge"><span data-md="clock">85:00</span></div>
@@ -86,8 +83,7 @@ export function mountMatchday(root, {
     <p class="md-stamp-sub" data-md="scorer"></p>
     <div class="md-tear"><p class="md-tear-l">Evidence, not a prediction · your 85:00 read</p><p class="md-tear-t" data-md="frozenT"></p><p class="md-tear-s" data-md="frozenS"></p></div>
     <div class="md-choices">
-      <button type="button" class="md-choice md-choice-go" data-md="keep">Keep this moment &darr;</button>
-      <button type="button" class="md-choice md-choice-hold" data-md="next">From Berlin to Tuesday night &rarr;</button>
+      <button type="button" class="md-save" data-md="keep">Download your match card &darr;</button>
     </div>
   </div>
 </section>
@@ -103,15 +99,17 @@ export function mountMatchday(root, {
   </div>
   <p class="md-sub md-close-line">I built SportWarren to preserve that history. Today at Craven Cottage, I built the analyst to help us understand it.</p>
   <p class="md-mark">Every match leaves a mark.</p>
-  <p class="md-note" data-md="whatNote" hidden>We know who scored. Without goal times, we can&rsquo;t say when the game changed.</p>
+  <p class="md-note">We know who scored. Without goal times, we can&rsquo;t say when the game changed.</p>
   <div class="md-choices">
-    <button type="button" class="md-choice md-choice-go" data-md="scoresheet">Ask the scoresheet</button>
-    <button type="button" class="md-choice md-choice-go" data-md="what" hidden>What changed?</button>
-    <button type="button" class="md-choice md-choice-hold" data-md="replay">Start again</button>
-    <button type="button" class="md-t-btn" data-md="explore">Explore the evidence</button>
+    <button type="button" class="md-ask-first" data-md="scoresheet">Ask the scoresheet</button>
+    <button type="button" class="md-ask-first" data-md="explore">Explore the evidence</button>
   </div>
 </section>
-<footer class="md-foot"><img class="md-logo" alt="StatsBomb"><span>StatsBomb Open Data</span><span class="md-credits"><b>Anthropic</b> · Analysis &nbsp; <b>ClickHouse</b> · 5 min windows &nbsp; <b>Langfuse</b> · Tracing</span></footer>`;
+<footer class="md-guide">
+  <div class="md-progress"><b data-md="number"></b><img class="md-logo" alt="StatsBomb Open Data"></div>
+  <p data-md="cue" aria-live="polite"></p>
+  <button type="button" data-md="advance" hidden><span data-md="label"></span><kbd aria-hidden="true">&rarr;</kbd></button>
+</footer>`;
   host.append(stage);
 
   const q = (sel) => stage.querySelector(sel);
@@ -126,29 +124,44 @@ export function mountMatchday(root, {
 
   const kickabout = host.querySelector('#kickabout');
   q('[data-md="scoresheet"]').hidden = !kickabout;
-  q('[data-md="what"]').hidden = !!kickabout;
+
+  const beats = {
+    1: ['01 / 05', 'You’re managing England. Pick one of the two tactics.'],
+    reading: ['01 / 05', 'Checking the match record up to 85:00…'],
+    2: ['02 / 05', 'England got the equaliser. Spain kept the ball.', 'See how we know', () => act('method')],
+    method: ['03 / 05', 'The analyst saw nothing after 85:00. Now we will.', 'Play the next minute', playMinute],
+    3: ['04 / 05', 'Watch the run into the box.'],
+    goal: ['04 / 05', 'We didn’t predict the goal. We could see the pressure building.', 'Take it to six-a-side', () => act(4)],
+    4: ['05 / 05', 'What happens when the one mate who remembers everything stops coming?', 'Start again', openShow],
+  };
+  const advance = q('[data-md="advance"]');
+  let forward;
+  function guide(key) {
+    const [number, line, label, action] = beats[key];
+    forward = action;
+    setText('[data-md="number"]', number);
+    setText('[data-md="cue"]', line);
+    setText('[data-md="label"]', label || '');
+    advance.hidden = !action;
+    if (!action || action === openShow) advance.removeAttribute('aria-keyshortcuts');
+    else advance.setAttribute('aria-keyshortcuts', 'ArrowRight');
+  }
+  on('[data-md="advance"]', () => forward?.());
+  // Disabling a choice can move keyboard focus to the document while the answer loads.
+  document.addEventListener('keydown', event => {
+    if (!stage.open || event.key !== 'ArrowRight' || event.repeat || event.altKey || event.ctrlKey ||
+        event.metaKey || event.shiftKey || !forward || forward === openShow) return;
+    event.preventDefault();
+    forward();
+  }, { signal: lifetime.signal, capture: true });
 
   function act(n) {
     stage.querySelectorAll('.md-act').forEach((el) => { el.hidden = el.dataset.act !== String(n); });
     stage.dataset.act = n;
+    guide(n);
     stage.scrollTop = 0;
     const h = stage.querySelector('[data-act="' + n + '"] .md-h');
     if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
-  }
-
-  const panel = q('[data-md="workPanel"]');
-  function pointTo(key) {
-    stage.querySelector('.md-cued')?.classList.remove('md-cued');
-    if (key) q(`[data-md="${key}"]`).classList.add('md-cued');
-  }
-  function toggleWork(open) {
-    panel.hidden = !open;
-    for (const child of panel.parentElement.children) {
-      if (child !== panel) child.inert = open;
-    }
-    pointTo(open ? 'back' : 'play');
-    q(open ? '[data-md="back"]' : '[data-md="play"]').focus({ preventScroll: true });
-    stage.scrollTop = 0;
   }
 
   function refresh() {
@@ -184,6 +197,7 @@ export function mountMatchday(root, {
     if (busy) return;
     busy = true;
     call = choice;
+    guide('reading');
     const my = ++v;
     q('[data-md="err"]').hidden = true;
     const list = q('[data-md="steps"]');
@@ -251,9 +265,9 @@ export function mountMatchday(root, {
         findings.append(li);
       }
       act(2);
-      pointTo('work');
     } catch {
       if (my === v && stage.open) {
+        guide(1);
         const err = q('[data-md="err"]');
         err.textContent = 'The analyst could not answer. Try again.';
         err.hidden = false;
@@ -285,7 +299,6 @@ export function mountMatchday(root, {
   }
 
   async function playMinute() {
-    pointTo(null);
     const my = ++v;
     finished = false;
     q('[data-md="skip"]').hidden = false;
@@ -340,7 +353,7 @@ export function mountMatchday(root, {
       setText('[data-md="frozenS"]', ins.source || '');
       setText('.md-tear-l', 'Your call: ' + (call || 'WATCHED') + ' · Read locked at 85:00');
       q('[data-md="stamp"]').hidden = false;
-      pointTo('keep');
+      guide('goal');
       q('[data-md="stamp"]').classList.remove('md-stamp-in');
       void q('[data-md="stamp"]').offsetWidth;
       q('[data-md="stamp"]').classList.add('md-stamp-in');
@@ -375,18 +388,16 @@ export function mountMatchday(root, {
   }
 
   function openShow() {
-    pointTo(null);
+    q('.md-audit').open = false;
     call = null;
     busy = true; // block decisions until fresh 85:00 state lands
     finished = false;
     const my = ++v;
-    setText('[data-md="keep"]', 'Keep this moment ↓');
+    setText('[data-md="keep"]', 'Download your match card ↓');
     act(1);
     q('[data-md="steps"]').textContent = '';
     q('[data-md="err"]').hidden = true;
     q('[data-md="retry"]').hidden = true;
-    panel.hidden = true;
-    for (const child of panel.parentElement.children) { if (child !== panel) child.inert = false; }
     refresh();
     setPlaying(false);
     seek(5100, { reset: true }).then(() => {
@@ -432,9 +443,6 @@ export function mountMatchday(root, {
   on('[data-md="go"]', () => decide('GO FOR IT'));
   on('[data-md="hold"]', () => decide('HOLD THE LINE'));
   on('[data-md="ask"]', () => decide('ASKED FIRST'));
-  on('[data-md="play"]', playMinute);
-  on('[data-md="work"]', () => toggleWork(true));
-  on('[data-md="back"]', () => toggleWork(false));
   on('[data-md="retry"]', openShow);
   on('[data-md="skip"]', () => { if (skipNow) skipNow(); });
   on('[data-md="keep"]', async () => {
@@ -442,19 +450,12 @@ export function mountMatchday(root, {
     await downloadSnapshot();
     if (v === current && stage.dataset.act === '3') {
       setText('[data-md="keep"]', 'Moment saved ✓');
-      pointTo('next');
     }
   });
-  on('[data-md="next"]', () => { act(4); pointTo(kickabout ? 'scoresheet' : 'what'); });
   on('[data-md="scoresheet"]', () => closeShow('kickabout'));
-  on('[data-md="what"]', () => { q('[data-md="whatNote"]').hidden = !q('[data-md="whatNote"]').hidden; pointTo('replay'); });
-  on('[data-md="replay"]', openShow);
   on('[data-md="explore"]', () => closeShow());
   stage.addEventListener('close', () => { v++; }, { signal: lifetime.signal });
-  stage.addEventListener('cancel', (e) => {
-    if (!panel.hidden) { e.preventDefault(); toggleWork(false); return; }
-    v++;
-  }, { signal: lifetime.signal });
+  stage.addEventListener('cancel', () => { v++; }, { signal: lifetime.signal });
 
   const opener = host.querySelector('#openShow');
   if (opener) opener.addEventListener('click', openShow, { signal: lifetime.signal });
