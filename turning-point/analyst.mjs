@@ -10,15 +10,23 @@ import { chat } from './tokenrouter.mjs';
 const envFile = new URL('./.env', import.meta.url);
 const freeModels = ['deepseek/deepseek-v4.1-flash-1214-free', 'z-ai/glm-5.3-flash-free'];
 const routing = 'Select the match evidence tools needed to answer this football question. Select all relevant tools in one turn. Do not answer the question.';
-export function provider(env) {
-  const mode = env.ANALYST_MODE ?? 'test';
-  if (mode === 'demo' && env.ANTHROPIC_API_KEY?.trim()) {
-    return { mode: 'claude', key: env.ANTHROPIC_API_KEY.trim(), model: env.ANTHROPIC_MODEL || 'claude-sonnet-4-6' };
-  }
-  if (mode === 'test' && env.TOKENROUTER_API_KEY?.trim()) {
-    return { mode: 'tokenrouter', key: env.TOKENROUTER_API_KEY.trim() };
-  }
-  return { mode: 'local' };
+// The analyst is a fallback chain, not a single provider. 'auto' (the default)
+// prefers the free TokenRouter models and falls back to Claude when they are
+// saturated or return unusable verdicts; 'demo' forces Claude-first, 'test'
+// forces TokenRouter-only, 'local' skips models entirely. Local statistics
+// are always the final fallback and are not listed here.
+export function providers(env) {
+  const mode = env.ANALYST_MODE ?? 'auto';
+  const claude = env.ANTHROPIC_API_KEY?.trim()
+    ? { mode: 'claude', key: env.ANTHROPIC_API_KEY.trim(), model: env.ANTHROPIC_MODEL || 'claude-sonnet-4-6' }
+    : null;
+  const tokenrouter = env.TOKENROUTER_API_KEY?.trim()
+    ? { mode: 'tokenrouter', key: env.TOKENROUTER_API_KEY.trim() }
+    : null;
+  if (mode === 'local') return [];
+  if (mode === 'demo') return [claude].filter(Boolean);
+  if (mode === 'test') return [tokenrouter].filter(Boolean);
+  return [tokenrouter, claude].filter(Boolean);
 }
 
 function localEnv() {
@@ -28,9 +36,9 @@ function localEnv() {
 function config(local = localEnv()) {
   // The project-specific, model-restricted test key must win over an unrelated
   // TokenRouter key exported by the parent shell.
-  return provider({ ...process.env, ...local });
+  return providers({ ...process.env, ...local });
 }
-export const status = () => ({ mode: config().mode });
+export const status = () => ({ mode: config()[0]?.mode ?? 'local' });
 
 const tools = [
   ['read_scorebook', 'Count goals by scorer for questions about the scoresheet, joint leaders and the spread of second-half goals.'],
@@ -232,7 +240,7 @@ export async function testAnalysis(match, question, key, send = chat, run) {
       // A free tier may be saturated or unable to produce a valid citation.
     }
   }
-  return replayAnswer(match, question, run, 'Free models unavailable');
+  return null;
 }
 
 async function runAgent(key, model, systemPrompt, prompt, step) {
@@ -275,23 +283,33 @@ async function claudeAnalysis(match, question, key, model, run) {
       return response.content.filter(block => block.type === 'tool_use').map(block => block.name);
     }, (instructions, prompt, step) => runAgent(key, model, instructions, prompt, step), 'Claude / Agent SDK', run, model);
   } catch (error) {
-    const reason = error.status === 401 ? 'Check API key' : error.status === 429 ? 'Rate limited' : 'Claude unavailable';
-    return replayAnswer(match, question, run, reason);
+    match.fallbackReason = error.status === 401 ? 'Check API key' : error.status === 429 ? 'Rate limited' : 'Claude unavailable';
+    return null;
   }
 }
 
 export async function ask(at, question, emit) {
   const local = localEnv();
-  const { mode, key, model } = config(local);
-  const run = investigation(at, question.length, mode, emit);
+  const chain = config(local);
+  const run = investigation(at, question.length, chain[0]?.mode ?? 'local', emit);
   const cutoff = run.start('freeze_replay', 'Lock the replay', 'retriever');
   const match = evidence(at);
   cutoff.done(`${clock(at)} / ${match.shots.length} second-half shots available. Spain first, England second.`,
     { clock: clock(at), score: match.score, availableShots: match.shots.length });
-  let result;
-  if (mode === 'tokenrouter') result = await testAnalysis(match, question, key, chat, run);
-  if (mode === 'claude') result = await claudeAnalysis(match, question, key, model, run);
-  if (mode === 'local') result = replayAnswer(match, question, run);
+  let result = null;
+  const reasons = [];
+  for (const p of chain) {
+    if (p.mode === 'tokenrouter') {
+      result = await testAnalysis(match, question, p.key, chat, run);
+      if (!result) reasons.push('Free models unavailable');
+    }
+    if (p.mode === 'claude') {
+      result = await claudeAnalysis(match, question, p.key, p.model, run);
+      if (!result) reasons.push(match.fallbackReason ?? 'Claude unavailable');
+    }
+    if (result) break;
+  }
+  if (!result) result = replayAnswer(match, question, run, reasons.join(' / ') || undefined);
   result.investigation = await run.finish(result, { ...process.env, ...local });
   return result;
 }

@@ -439,12 +439,16 @@ Split-brain by design — the two hosts each serve what they can:
   `build-runtime-artifact.sh` replaces it with a symlink to the full
   top-level copy and ships `src/lib/match/scorebook.mjs` (which
   `turning-point/scorebook.mjs` re-exports) under both roots.
-- **Analyst modes** (`turning-point/analyst.mjs`): `ANALYST_MODE=demo` +
-  `ANTHROPIC_API_KEY` → live Claude; `test` + `TOKENROUTER_API_KEY` → free
-  models; otherwise `local` — honest statistics-only answers, no model
-  verdict. Production runs `demo` (live Claude Sonnet) — keys live in the
-  server's `shared/.env` (backed up at `.env.bak-20261217-claude`), Langfuse
-  tracing included.
+- **Analyst provider chain** (`turning-point/analyst.mjs`): the analyst is a
+  fallback chain, not a single mode. `ANALYST_MODE=auto` (default) tries the
+  free TokenRouter models first and falls back to Claude when they are
+  saturated or return unusable verdicts; `demo` forces Claude-first, `test`
+  TokenRouter-only, `local` skips models. Local statistics are always the
+  final fallback. Production runs `auto` — keys live in the server's
+  `shared/.env` (backups at `.env.bak-20261217-claude` / `-tr`), Langfuse
+  tracing included. Every answer's `source` string names the provider that
+  actually wrote it, and failed chain steps stay visible in the
+  investigation log.
 - **claude-agent-sdk native binary:** the verdict step spawns a
   platform-specific CLI (`@anthropic-ai/claude-agent-sdk-linux-x64`, ~300MB)
   that macOS npm never fetches. It lives once in
