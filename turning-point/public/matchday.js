@@ -33,7 +33,7 @@ export function mountMatchday(root, {
   <div class="md-copy">
     <p class="md-dateline">BERLIN · EURO 2024 FINAL · 85:00</p>
     <h2 class="md-h">YOU&rsquo;RE IN THE<br><em>ENGLAND</em> DUGOUT.</h2>
-    <p class="md-sub">Palmer drew you level. Five minutes left. What&rsquo;s your call?</p>
+    <p class="md-sub">I need you to make a decision. It&rsquo;s the 85th minute. Palmer&rsquo;s made it 1&ndash;1. What do you do?</p>
     <div class="md-choices">
       <button type="button" class="md-choice md-choice-go" data-md="go">Go for it</button>
       <button type="button" class="md-choice md-choice-hold" data-md="hold">Hold the line</button>
@@ -51,6 +51,7 @@ export function mountMatchday(root, {
 </section>
 <section class="md-act" data-act="2" hidden>
   <p class="md-dateline"><span data-md="call"></span> · Evidence locked at 85:00</p>
+  <p class="md-sub">Everyone remembers Palmer&rsquo;s equaliser.<br>England were level. Were they in control?</p>
   <p class="md-source" data-md="source"></p>
   <div class="md-counter"><strong><span data-md="nowS">–</span> : <span data-md="nowE">–</span></strong><span class="md-counter-l">Midfield passes since Palmer · 12 min 52 sec</span></div>
   <div class="md-bars"><i data-md="barS"></i><i data-md="barE"></i></div>
@@ -58,10 +59,10 @@ export function mountMatchday(root, {
   <h2 class="md-h md-h-cream" data-md="title"></h2>
   <p class="md-body" data-md="body"></p>
   <div class="md-choices">
-    <button type="button" class="md-choice md-choice-go" data-md="play">Play the next minute &rarr;</button>
+    <button type="button" class="md-choice md-choice-go" data-md="play">Let&rsquo;s see what happened next &rarr;</button>
     <button type="button" class="md-t-btn" data-md="work">Show work</button>
   </div>
-  <aside data-md="workPanel" class="md-work" hidden><p>INVESTIGATION · THROUGH 85:00</p><ol data-md="findings"></ol><button type="button" class="md-t-btn" data-md="back">Back to the verdict &rarr;</button></aside>
+  <aside data-md="workPanel" class="md-work" hidden><p>INVESTIGATION · THROUGH 85:00</p><div class="md-explain" data-md="explain"></div><ol data-md="findings"></ol><button type="button" class="md-t-btn" data-md="back">Back to the verdict &rarr;</button></aside>
 </section>
 <section class="md-act" data-act="3" hidden>
   <div class="md-clockbadge"><span data-md="clock">85:00</span></div>
@@ -82,13 +83,14 @@ export function mountMatchday(root, {
 <section class="md-act" data-act="4" hidden>
   <p class="md-dateline">BACK PAGE</p>
   <h2 class="md-h">12 MATES.<br>ONE PITCH.</h2>
-  <p class="md-sub">The Euro final has thousands of events. Your Tuesday night has someone keeping score.</p>
+  <p class="md-sub">Professional football has entire analytics departments. We have a WhatsApp group and one mate who remembers everything.</p>
   <div class="md-mini">
     <p class="md-mini-l">EXAMPLE · TUESDAY SIX-A-SIDE</p>
     <div class="md-row"><span>Sam</span><i style="width:60%"></i><b>3</b></div>
     <div class="md-row"><span>Alex</span><i style="width:40%"></i><b>2</b></div>
     <div class="md-row"><span>Mo</span><i style="width:20%"></i><b>1</b></div>
   </div>
+  <p class="md-sub md-close-line">I built SportWarren to preserve that history. Today at Craven Cottage, I built the analyst to help us understand it.</p>
   <p class="md-mark">Every match leaves a mark.</p>
   <p class="md-note" data-md="whatNote" hidden>We know who scored. Without goal times, we can&rsquo;t say when the game changed.</p>
   <div class="md-choices">
@@ -192,6 +194,9 @@ export function mountMatchday(root, {
       const st = getState();
       setText('[data-md="call"]', 'Your call · ' + call);
       setText('[data-md="source"]', result.source || 'Analysis');
+      setText('[data-md="explain"]', result.source?.startsWith('Claude')
+        ? 'Claude chose what to investigate. We masked the team and player names and gave it nothing beyond 85:00.'
+        : 'This read uses the local scoresheet. Only events through 85:00 count.');
       setText('[data-md="title"]', result.title);
       setText('[data-md="body"]', result.body);
       const mid = (r) => (r && r.middleThirdPasses) || 0;

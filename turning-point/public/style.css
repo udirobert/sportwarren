@@ -1363,3 +1363,17 @@ body {
 }
 /* bar fill now driven by width; neutralise legacy scaleX(0) */
 .md-bars i { transform: none; transition: none; }
+.md-explain { margin: 12px 0; font: 1.15em/1.35 Georgia, serif; }
+.md-act[data-act="2"], .md-act[data-act="4"] { gap: clamp(6px, 1vh, 12px); }
+.md-act[data-act="2"] .md-sub, .md-act[data-act="4"] .md-sub {
+  font: clamp(16px, 2.55vh, 24px)/1.28 Georgia, serif;
+  max-width: 61ch;
+}
+.md-act[data-act="2"] .md-counter strong { font-size: clamp(58px, 14vh, 128px); }
+.md-act[data-act="4"] .md-h { font-size: clamp(42px, 10vh, 96px); line-height: 1.04; }
+.md-act[data-act="4"] .md-mark { color: var(--red); }
+@media (max-width: 540px) {
+  .md-act[data-act="2"] .md-counter strong { font-size: 58px; }
+  .md-act[data-act="2"] .md-choice { font-size: 18px; padding: 10px 14px; }
+  .md-act[data-act="4"] .md-h { font-size: 46px; }
+}
