@@ -98,6 +98,11 @@ export async function startSession(token: string): Promise<{ sessionId: string; 
   if (existingOpen) {
     const m = existingOpen.matches[0];
     if (m) {
+      // Only the scorekeeper who opened the game may keep scoring it —
+      // a second member must not silently start a parallel session.
+      if (m.submittedBy !== captain.userId) {
+        throw new Error('The scorekeeper who started this game is logging goals.');
+      }
       return { sessionId: existingOpen.id, matchId: m.id };
     }
   }
@@ -197,29 +202,62 @@ export async function startSession(token: string): Promise<{ sessionId: string; 
   return { sessionId: session.id, matchId: match.id };
 }
 
+/**
+ * The scorekeeper's own pending kickabout: internal (both squads = the
+ * session's squad), pending, in an open/balanced session, submitted by
+ * this user. Used to lock the match row before any goal write.
+ */
+function openMatch(captain: CaptainContext, id: string) {
+  return {
+    id,
+    submittedBy: captain.userId,
+    homeSquadId: captain.squadId,
+    awaySquadId: captain.squadId,
+    status: 'pending',
+    session: { is: { squadId: captain.squadId, status: { in: ['open', 'balanced'] } } },
+  };
+}
+
+async function changeGoal(token: string, matchId: string, profileId: string, undo: boolean) {
+  const captain = await resolveCaptain(token);
+  if (!captain) throw new Error('Scorekeeper not found');
+  await prisma.$transaction(async (tx) => {
+    // Serialize taps, corrections and the final whistle on the same match row.
+    const locked = await tx.match.updateMany({
+      where: openMatch(captain, matchId),
+      data: { updatedAt: new Date() },
+    });
+    if (!locked.count) throw new Error('This game is not open for scoring');
+    const where = { matchId_profileId: { matchId, profileId } };
+    const stat = await tx.playerMatchStats.findUniqueOrThrow({
+      where,
+      select: { id: true, goals: true },
+    });
+    if (undo && stat.goals === 0) return;
+    if (undo) {
+      const last = await tx.goalCapture.findFirst({
+        where: { statId: stat.id, voidedAt: null },
+        orderBy: { id: 'desc' },
+        select: { id: true },
+      });
+      if (last) await tx.goalCapture.update({ where: { id: last.id }, data: { voidedAt: new Date() } });
+    } else {
+      await tx.goalCapture.create({ data: { statId: stat.id } });
+    }
+    const delta = undo ? -1 : 1;
+    await tx.playerMatchStats.update({ where, data: { goals: { increment: delta } } });
+    const { _sum } = await tx.playerMatchStats.aggregate({ where: { matchId }, _sum: { goals: true } });
+    await tx.match.update({ where: { id: matchId }, data: { homeScore: _sum.goals ?? 0 } });
+  });
+  revalidatePath(`/session/live/${token}`);
+}
+
 export async function addGoal(
   token: string,
   matchId: string,
   profileId: string,
 ): Promise<void> {
-  const captain = await resolveCaptain(token);
-  if (!captain) throw new Error('Captain not found');
-
-  await prisma.playerMatchStats.update({
-    where: {
-      matchId_profileId: { matchId, profileId },
-    },
-    data: { goals: { increment: 1 } },
-  });
-
-  // Also bump the match home score (we keep all goals on "home" since the
-  // kickabout is internal — see seed-kickabout-session.ts for the rationale)
-  await prisma.match.update({
-    where: { id: matchId },
-    data: { homeScore: { increment: 1 } },
-  });
-
-  revalidatePath(`/session/live/${token}`);
+  return changeGoal(token, matchId, profileId, false);
 }
 
 export async function undoLastGoal(
@@ -227,81 +265,71 @@ export async function undoLastGoal(
   matchId: string,
   profileId: string,
 ): Promise<void> {
-  const captain = await resolveCaptain(token);
-  if (!captain) throw new Error('Captain not found');
-
-  const current = await prisma.playerMatchStats.findUnique({
-    where: { matchId_profileId: { matchId, profileId } },
-  });
-  if (!current || current.goals <= 0) return;
-
-  await prisma.playerMatchStats.update({
-    where: { matchId_profileId: { matchId, profileId } },
-    data: { goals: { decrement: 1 } },
-  });
-  await prisma.match.update({
-    where: { id: matchId },
-    data: { homeScore: { decrement: 1 } },
-  });
-
-  revalidatePath(`/session/live/${token}`);
+  return changeGoal(token, matchId, profileId, true);
 }
 
 export async function endSession(token: string, sessionId: string, matchId: string): Promise<void> {
   const captain = await resolveCaptain(token);
   if (!captain) throw new Error('Captain not found');
 
-  // Sum goals → final score
-  const stats = await prisma.playerMatchStats.findMany({
-    where: { matchId },
-  });
-  const totalGoals = stats.reduce((s, st) => s + st.goals, 0);
+  await prisma.$transaction(async (tx) => {
+    // Claim the match first: a second whistle on an already-closed game
+    // must not re-credit goals or rewrite the record.
+    const claimed = await tx.match.updateMany({
+      where: { ...openMatch(captain, matchId), sessionId },
+      data: { status: 'verified' },
+    });
+    if (!claimed.count) throw new Error('This game is not open for scoring');
 
-  await prisma.match.update({
-    where: { id: matchId },
-    data: {
-      homeScore: totalGoals,
-      status: 'verified',
-    },
-  });
+    // Sum goals → final score
+    const stats = await tx.playerMatchStats.findMany({
+      where: { matchId },
+    });
+    const totalGoals = stats.reduce((s, st) => s + st.goals, 0);
 
-  // ── Capture post-session twin attribute snapshot ──
-  // Freeze each player's baseAttributes at the moment the session ends so
-  // the analysis page can show the exact end-of-session state. This is the
-  // "after" half of the before/after delta computation — the before snapshot
-  // was captured by startSession().
-  const playerProfiles = await prisma.playerProfile.findMany({
-    where: { id: { in: stats.map((s) => s.profileId) } },
-    include: { twin: true },
-  });
+    await tx.match.update({
+      where: { id: matchId },
+      data: { homeScore: totalGoals },
+    });
 
-  const afterAttributes: Record<string, Record<string, number>> = {};
-  for (const profile of playerProfiles) {
-    if (profile.twin?.baseAttributes) {
-      afterAttributes[profile.id] = profile.twin.baseAttributes as Record<string, number>;
+    // ── Capture post-session twin attribute snapshot ──
+    // Freeze each player's baseAttributes at the moment the session ends so
+    // the analysis page can show the exact end-of-session state. This is the
+    // "after" half of the before/after delta computation — the before snapshot
+    // was captured by startSession().
+    const playerProfiles = await tx.playerProfile.findMany({
+      where: { id: { in: stats.map((s) => s.profileId) } },
+      include: { twin: true },
+    });
+
+    const afterAttributes: Record<string, Record<string, number>> = {};
+    for (const profile of playerProfiles) {
+      if (profile.twin?.baseAttributes) {
+        afterAttributes[profile.id] = profile.twin.baseAttributes as Record<string, number>;
+      }
     }
-  }
 
-  await prisma.session.update({
-    where: { id: sessionId },
-    data: {
-      status: 'completed',
-      ...(Object.keys(afterAttributes).length > 0 ? { afterAttributes } : {}),
-    },
-  });
+    await tx.session.update({
+      where: { id: sessionId },
+      data: {
+        status: 'completed',
+        ...(Object.keys(afterAttributes).length > 0 ? { afterAttributes } : {}),
+      },
+    });
 
-  // Bump PlayerProfile.totalGoals + totalMatches for everyone who scored
-  for (const stat of stats) {
-    if (stat.goals > 0 || stat.minutesPlayed > 0) {
-      await prisma.playerProfile.update({
-        where: { id: stat.profileId },
-        data: {
-          totalGoals: { increment: stat.goals },
-          totalMatches: { increment: 1 },
-        },
-      });
+    // Bump PlayerProfile.totalGoals + totalMatches for everyone who scored
+    for (const stat of stats) {
+      if (stat.goals > 0 || stat.minutesPlayed > 0) {
+        await tx.playerProfile.update({
+          where: { id: stat.profileId },
+          data: {
+            totalGoals: { increment: stat.goals },
+            totalMatches: { increment: 1 },
+          },
+        });
+      }
     }
-  }
+  });
 
   revalidatePath(`/session/live/${token}`);
 }

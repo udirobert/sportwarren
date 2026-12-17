@@ -57,7 +57,8 @@ type OptimisticUpdate =
   | { type: 'undo'; profileId: string };
 
 export function LiveCapture({ token, sessionId, matchId, players }: LiveCaptureProps) {
-  const [, startTransition] = useTransition();
+  const [isPending, startTransition] = useTransition();
+  const [error, setError] = useState('');
   const [optimisticPlayers, applyOptimistic] = useOptimistic(
     players,
     (state: PlayerSlot[], update: OptimisticUpdate) => {
@@ -96,23 +97,38 @@ export function LiveCapture({ token, sessionId, matchId, players }: LiveCaptureP
   }, [optimisticPlayers]);
 
   const handleGoal = (profileId: string) => {
-    startTransition(() => {
+    startTransition(async () => {
       applyOptimistic({ type: 'add', profileId });
-      addGoal(token, matchId, profileId).catch(() => {});
+      try {
+        await addGoal(token, matchId, profileId);
+        setError('');
+      } catch {
+        setError('Could not save that goal. Tap again to retry.');
+      }
     });
   };
 
   const handleUndo = (profileId: string) => {
-    startTransition(() => {
+    startTransition(async () => {
       applyOptimistic({ type: 'undo', profileId });
-      undoLastGoal(token, matchId, profileId).catch(() => {});
+      try {
+        await undoLastGoal(token, matchId, profileId);
+        setError('');
+      } catch {
+        setError('Could not undo that goal. Try again.');
+      }
     });
   };
 
   const handleEnd = () => {
-    startTransition(() => {
-      endSession(token, sessionId, matchId).catch(() => {});
-      window.location.href = `/session/live/${encodeURIComponent(token)}?done=1`;
+    startTransition(async () => {
+      try {
+        await endSession(token, sessionId, matchId);
+        window.location.href = `/session/live/${encodeURIComponent(token)}?done=1`;
+      } catch {
+        setShowEndModal(false);
+        setError('Could not end the session. Nothing was finalized — try again.');
+      }
     });
   };
 
@@ -202,6 +218,24 @@ export function LiveCapture({ token, sessionId, matchId, players }: LiveCaptureP
           Tap a player to add a goal. Long-press to undo. Goals add up
           across the whole night — no per-game stress.
         </p>
+
+        {error && (
+          <p
+            role="alert"
+            style={{
+              fontFamily: 'JetBrains Mono, monospace',
+              fontSize: 12,
+              fontWeight: 700,
+              color: PALETTE.cream,
+              background: PALETTE.red,
+              padding: '10px 12px',
+              marginBottom: 16,
+              textAlign: 'center',
+            }}
+          >
+            {error}
+          </p>
+        )}
 
         {/* Player grid */}
         <div
@@ -293,6 +327,7 @@ export function LiveCapture({ token, sessionId, matchId, players }: LiveCaptureP
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <button
                   onClick={handleEnd}
+                  disabled={isPending}
                   style={{
                     background: PALETTE.mustard,
                     color: PALETTE.ink,
@@ -409,23 +444,29 @@ function PlayerTap({
   onGoal: () => void;
   onUndo: () => void;
 }) {
-  const [pressTimer, setPressTimer] = useState<ReturnType<typeof setTimeout> | null>(null);
+  const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [isPressing, setIsPressing] = useState(false);
 
-  const startPress = () => {
+  // Clear any pending long-press on unmount
+  useEffect(() => () => {
+    if (pressTimer.current) clearTimeout(pressTimer.current);
+  }, []);
+
+  const startPress = (e: React.PointerEvent<HTMLButtonElement>) => {
+    // Primary button / single touch only — no mouse+touch double counting.
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     setIsPressing(true);
-    const t = setTimeout(() => {
+    pressTimer.current = setTimeout(() => {
       onUndo();
-      setPressTimer(null);
+      pressTimer.current = null;
       setIsPressing(false);
     }, 600);
-    setPressTimer(t);
   };
 
   const endPress = (didTap: boolean) => {
-    if (pressTimer) {
-      clearTimeout(pressTimer);
-      setPressTimer(null);
+    if (pressTimer.current) {
+      clearTimeout(pressTimer.current);
+      pressTimer.current = null;
       if (didTap) onGoal();
     }
     setIsPressing(false);
@@ -433,11 +474,15 @@ function PlayerTap({
 
   return (
     <button
-      onMouseDown={startPress}
-      onTouchStart={startPress}
-      onMouseUp={() => endPress(true)}
-      onTouchEnd={() => endPress(true)}
-      onMouseLeave={() => endPress(false)}
+      onPointerDown={startPress}
+      onPointerUp={() => endPress(true)}
+      onPointerCancel={() => endPress(false)}
+      onPointerLeave={() => endPress(false)}
+      onClick={(e) => {
+        // Keyboard activation (Enter/Space) has no pointer event pair —
+        // count it as a tap. Pointer-origin clicks already ran onPointerUp.
+        if (e.detail === 0) onGoal();
+      }}
       style={{
         position: 'relative',
         background: player.goals > 0 ? 'rgba(74,117,73,0.12)' : PALETTE.cream,

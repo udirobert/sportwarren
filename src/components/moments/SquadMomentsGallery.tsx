@@ -100,6 +100,11 @@ const KIND_CONFIG: Record<string, KindConfig> = {
     label: 'Record Broken',
     color: 'bg-red-500/20 text-red-300 border-red-500/30',
   },
+  turning_point: {
+    icon: <Clock className="w-4 h-4" />,
+    label: 'The Turning Point',
+    color: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
+  },
   match_imported: {
     icon: <CalendarDays className="w-4 h-4" />,
     label: 'Historical Match',

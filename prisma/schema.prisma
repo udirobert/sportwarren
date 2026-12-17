@@ -896,8 +896,23 @@ model PlayerMatchStats {
 
   createdAt DateTime @default(now()) @map("created_at")
 
+  goalCaptures GoalCapture[]
+
   @@unique([matchId, profileId])
   @@map("player_match_stats")
+}
+
+// Individual goal taps from the live scorekeeper screen. One row per tap,
+// voided in place on undo — the scorekeeper's durable, ordered log.
+model GoalCapture {
+  id         Int              @id @default(autoincrement())
+  statId     String           @map("stat_id")
+  stat       PlayerMatchStats @relation(fields: [statId], references: [id], onDelete: Cascade)
+  recordedAt DateTime         @default(now()) @map("recorded_at")
+  voidedAt   DateTime?        @map("voided_at")
+
+  @@index([statId, id])
+  @@map("goal_captures")
 }
 
 // ============================================================================

@@ -23,6 +23,7 @@ const mockPrisma = vi.hoisted(() => ({
   match: {
     create: vi.fn(),
     update: vi.fn(),
+    updateMany: vi.fn(),
   },
   squadMember: {
     findMany: vi.fn(),
@@ -56,6 +57,9 @@ import { startSession, endSession } from '@/app/session/live/[token]/_actions';
 
 beforeEach(() => {
   vi.clearAllMocks();
+  // Run the transaction callback against the same mock client.
+  mockPrisma.$transaction.mockImplementation((cb: any) => cb(mockPrisma));
+  mockPrisma.match.updateMany.mockResolvedValue({ count: 1 });
 });
 
 const CAPTAIN_TOKEN = 'captain-wallet-123';

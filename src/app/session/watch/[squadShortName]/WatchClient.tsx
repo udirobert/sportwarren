@@ -8,6 +8,8 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { MiniAvatar, PALETTE } from '../../../preview/_components/MiniAvatar';
+import { AskScoresheet } from '@/components/session/AskScoresheet';
+import { scoringRead } from '@/lib/match/session-intelligence';
 
 interface WatchData {
   squad: { name: string; shortName: string };
@@ -180,6 +182,8 @@ export function WatchClient({
         >
           Goals tonight
         </div>
+
+        <AskScoresheet key={session.id} record={scoringRead(session.leaderboard)} />
 
         {/* Top scorer hero card */}
         {topScorer && (

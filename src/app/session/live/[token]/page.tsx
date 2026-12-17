@@ -74,6 +74,12 @@ export default async function LiveSessionPage({ params, searchParams }: PageProp
   const match = activeSession.matches[0];
   if (!match) return <StartScreen token={token} squadName={squad.name} />;
 
+  // Only the scorekeeper who opened this game may tap goals. Other squad
+  // members get a read-only note instead of a second live screen.
+  if (match.submittedBy !== user.id) {
+    return <ReadOnlyScreen squadName={squad.name} totalGoals={match.homeScore ?? 0} />;
+  }
+
   const players = match.playerStats.map((ps) => ({
     profileId: ps.profileId,
     userId: ps.profile.user.id,
@@ -97,6 +103,65 @@ export default async function LiveSessionPage({ params, searchParams }: PageProp
       matchId={match.id}
       players={players}
     />
+  );
+}
+
+function ReadOnlyScreen({ squadName, totalGoals }: { squadName: string; totalGoals: number }) {
+  return (
+    <div
+      style={{
+        minHeight: '100vh',
+        background: PALETTE.cream,
+        padding: '40px 20px',
+        fontFamily: 'system-ui, -apple-system, sans-serif',
+        color: PALETTE.ink,
+      }}
+    >
+      <div style={{ maxWidth: 540, margin: '0 auto' }}>
+        <div
+          style={{
+            background: PALETTE.ink,
+            color: PALETTE.cream,
+            padding: '20px 18px',
+            borderLeft: `6px solid ${PALETTE.mustard}`,
+          }}
+        >
+          <div
+            style={{
+              fontFamily: 'JetBrains Mono, monospace',
+              fontSize: 10,
+              fontWeight: 700,
+              letterSpacing: '0.2em',
+              textTransform: 'uppercase',
+              opacity: 0.7,
+            }}
+          >
+            Live · {squadName}
+          </div>
+          <div
+            style={{
+              fontFamily: 'Antonio, Impact, sans-serif',
+              fontSize: 32,
+              fontWeight: 800,
+              textTransform: 'uppercase',
+            }}
+          >
+            {totalGoals} goals so far
+          </div>
+        </div>
+        <p
+          style={{
+            fontFamily: 'JetBrains Mono, monospace',
+            fontSize: 13,
+            color: PALETTE.inkLight,
+            lineHeight: 1.6,
+            marginTop: 16,
+          }}
+        >
+          The scorekeeper who started this game is logging goals.
+        </p>
+      </div>
+    </div>
   );
 }
 

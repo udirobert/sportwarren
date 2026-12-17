@@ -30,6 +30,9 @@ import {
 } from '@/server/services/perception/aggregate';
 import { getScenarioById } from '@/server/services/perception/scenarios';
 import { RecapViewedTracker } from './RecapViewedTracker';
+import { AskScoresheet } from '@/components/session/AskScoresheet';
+import { saveSessionMoment } from '@/server/actions/save-session-moment';
+import { activeCaptures, playerResult, sessionRead } from '@/lib/match/session-intelligence';
 
 interface PageProps {
   params: Promise<{ sessionId: string; playerToken: string }>;
@@ -120,6 +123,7 @@ export default async function RecapPage({ params }: PageProps) {
           awaySquad: { select: { name: true } },
           playerStats: {
             include: {
+              goalCaptures: activeCaptures,
               profile: {
                 include: { user: true },
               },
@@ -133,9 +137,15 @@ export default async function RecapPage({ params }: PageProps) {
   if (!session) notFound();
 
   const profileId = player.playerProfile.id;
-  const allStats = session.matches.flatMap((m) => m.playerStats);
+  // The recap, analysis and saved moment all read the same archived game —
+  // the one this player actually played in.
+  const archivedMatch = playerResult(session.matches, profileId);
+  if (!archivedMatch) notFound();
+  const allStats = archivedMatch.playerStats;
   const myStats = allStats.find((s) => s.profileId === profileId);
   if (!myStats) notFound();
+  const oneGame = session.matches.length === 1;
+  const goalsLabel = oneGame ? 'Goals tonight' : 'Goals this game';
 
   const myGoals = myStats.goals;
   const myAssists = myStats.assists;
@@ -143,13 +153,8 @@ export default async function RecapPage({ params }: PageProps) {
   // The recap is an archive entry first. Prefer the verified/finalized result
   // when a session has more than one match, then fall back to the newest
   // submitted result so the actual evening is still visible during review.
-  const archivedMatch = [...session.matches]
-    .sort((a, b) => {
-      const aVerified = a.status === 'verified' || a.status === 'finalized' ? 1 : 0;
-      const bVerified = b.status === 'verified' || b.status === 'finalized' ? 1 : 0;
-      return bVerified - aVerified || b.matchDate.getTime() - a.matchDate.getTime();
-    })[0];
-  const archivedResult = archivedMatch && archivedMatch.homeScore !== null && archivedMatch.awayScore !== null
+  const read = archivedMatch && sessionRead(archivedMatch, profileId);
+  const archivedResult = archivedMatch && archivedMatch.homeSquadId !== archivedMatch.awaySquadId && archivedMatch.homeScore !== null && archivedMatch.awayScore !== null
     ? `${archivedMatch.homeSquad.name} ${archivedMatch.homeScore}–${archivedMatch.awayScore} ${archivedMatch.awaySquad.name}`
     : null;
   const matchState = archivedMatch?.status === 'verified' || archivedMatch?.status === 'finalized'
@@ -269,6 +274,14 @@ export default async function RecapPage({ params }: PageProps) {
         </div>
       </V3SolidCard>
 
+      {read && (
+        <AskScoresheet
+          key={archivedMatch.id}
+          record={read}
+          save={session.status === 'completed' ? saveSessionMoment.bind(null, playerToken, sessionId, archivedMatch.id) : undefined}
+        />
+      )}
+
       {/* Personal contribution */}
       <div style={{ display: 'flex', gap: 28, alignItems: 'center', marginBottom: 28 }}>
         <MiniAvatar
@@ -319,7 +332,7 @@ export default async function RecapPage({ params }: PageProps) {
               marginTop: -4,
             }}
           >
-            Goals tonight {myAssists > 0 ? `· ${myAssists} assist${myAssists > 1 ? 's' : ''}` : ''}
+            {goalsLabel} {myAssists > 0 ? `· ${myAssists} assist${myAssists > 1 ? 's' : ''}` : ''}
           </div>
         </div>
       </div>
@@ -394,7 +407,7 @@ export default async function RecapPage({ params }: PageProps) {
       )}
 
       {/* Session totals stat band */}
-      <V3StatBand value={totalGoals} label={`Goals tonight · ${session.squad.name}`} accent="red" marginBottom={36} />
+      <V3StatBand value={totalGoals} label={`${goalsLabel} · ${session.squad.name}`} accent="red" marginBottom={36} />
 
       {/* Other scorers */}
       {otherScorers.length > 0 && (
