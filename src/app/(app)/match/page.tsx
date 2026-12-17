@@ -781,13 +781,21 @@ export default function MatchPage() {
       )}
 
       {viewMode === "history" && (
-        <MatchHistoryView
-          settledMatches={settledMatches}
-          onSelectMatch={(id) => {
-            setSelectedMatchId(id);
-            setViewMode("detail");
-          }}
-        />
+        <>
+          <MatchHistoryView
+            settledMatches={settledMatches}
+            onSelectMatch={(id) => {
+              setSelectedMatchId(id);
+              setViewMode("detail");
+            }}
+          />
+          <Link
+            href="/turning-point"
+            className="block text-sm text-emerald-700 dark:text-emerald-400 hover:underline mt-4"
+          >
+            The Turning Point · Try the Euro final replay →
+          </Link>
+        </>
       )}
 
       {viewMode === "detail" && selectedMatch && (

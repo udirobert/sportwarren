@@ -45,6 +45,22 @@ cp -RL "$(dirname "$STANDALONE_SERVER")" "$BUILD_DIR/.next/standalone"
 cp -R prisma "$BUILD_DIR/prisma"
 [ -f prisma.config.ts ] && cp prisma.config.ts "$BUILD_DIR/prisma.config.ts"
 
+# Copy the Turning Point engine — the /turning-point routes and API resolve it
+# at process.cwd()/turning-point at runtime. chdb-wasm (a dev-only prepare
+# dependency, ~300MB) is excluded; midfield.json is already materialised in
+# data/. Without data/ the replay degrades gracefully to 503 with instructions.
+if [ -d turning-point ]; then
+  mkdir -p "$BUILD_DIR/turning-point"
+  rsync -a \
+    --exclude 'node_modules/chdb-wasm' \
+    --exclude '.env*' \
+    --exclude '*.log' \
+    turning-point/ "$BUILD_DIR/turning-point/"
+  if [ ! -f "$BUILD_DIR/turning-point/data/events.json" ]; then
+    echo "  ⚠ WARNING: turning-point/data missing — run 'pnpm turning-point:prepare' before building for the replay to work"
+  fi
+fi
+
 # Copy Prisma client so @prisma/client/default.js resolves at runtime.
 # require('.prisma/client/default') in default.js is a MODULE path (not relative)
 # — Node resolves it by walking node_modules/ looking for .prisma/client/

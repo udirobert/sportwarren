@@ -59,6 +59,7 @@ No app install required. No complexity visible. Just play, and your record evolv
 | **[ONBOARDING.md](docs/ONBOARDING.md)** | Captain-first onboarding flow and context management. |
 | **[DESIGN_TOKENS.md](docs/DESIGN_TOKENS.md)** | Visual system: colors, typography, layout, animations. |
 | **[docs/makeathon/REPRODUCE.md](docs/makeathon/REPRODUCE.md)** | The Figma ↔ code workflow that built the moment-card library — reusable for any shareable-card surface. |
+| **[docs/kaggle-nfl-big-data-bowl-2027.md](docs/kaggle-nfl-big-data-bowl-2027.md)** | Kaggle plan: NFL Big Data Bowl 2027 — Combine sensor tracking → NFL performance analytics (entry deadline 2027-01-06). |
 
 ---
 
