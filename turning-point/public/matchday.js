@@ -37,12 +37,12 @@ export function mountMatchday(root, {
 </div>
 <section class="md-act" data-act="1">
   <div class="md-copy">
-    <p class="md-dateline">SportWarren · Grassroots football</p>
-    <h2 class="md-h">WHO SCORED<br><em>LAST TUESDAY?</em></h2>
-    <p class="md-sub">England have every pass on record. Our goals get buried in the group chat.</p>
-    <p class="md-sub md-promise">SportWarren keeps your squad&rsquo;s scoresheets together so you can ask who scored, even years later.</p>
-    <p class="md-setup">Try it on the Euro final &middot; 85:00</p>
-    <p class="md-sub">You&rsquo;re managing England. It&rsquo;s 1&ndash;1. Five minutes left.</p>
+    <p class="md-dateline">Anthropic challenge · kickoff()</p>
+    <h2 class="md-h">ASK THE<br><em>COTTAGE</em></h2>
+    <p class="md-sub">Professional football remembers every pass. Grassroots football barely remembers last Tuesday.</p>
+    <p class="md-sub md-promise">Today at Craven Cottage, we built a Claude-powered football analyst to change that.</p>
+    <p class="md-setup">Let&rsquo;s put it to the test &middot; Euro final &middot; 85:00</p>
+    <p class="md-sub">You&rsquo;re managing England. It&rsquo;s 1&ndash;1. Five minutes left. What&rsquo;s your call?</p>
     <div class="md-choices">
       <button type="button" class="md-choice md-choice-go" data-md="go">Go for the win</button>
       <button type="button" class="md-choice md-choice-hold" data-md="hold">Hold the line</button>

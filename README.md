@@ -4,11 +4,11 @@
 >
 > **[Play the 56-second test](https://sportwarren-56.netlify.app/)** · [Explore the evidence](https://sportwarren-56.netlify.app/#analysis)
 >
-> **Who scored last Tuesday?** England have every pass on record. Our goals get buried in the group chat. SportWarren keeps your squad's scoresheets together so you can ask who scored, even years later.
+> Professional football remembers every pass. Grassroots football barely remembers last Tuesday. Today at Craven Cottage, we built a Claude-powered football analyst to change that.
 >
 > [What I built today and how to run it](docs/hackathons/kickoff-2026.md). SportWarren predates the event. The analyst and Matchday Mode are new. Live Claude at the table; labelled Claude recording for the opening question online, local analysis for other questions.
 
-[![Who scored last Tuesday? Play the Euro final replay](turning-point/public/programme.png)](https://sportwarren-56.netlify.app/)
+[![Ask the Cottage: play the Euro final replay](turning-point/public/programme.png)](https://sportwarren-56.netlify.app/)
 
 **The spreadsheet is a love letter. We built a better home for it.**
 
