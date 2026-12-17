@@ -4,8 +4,11 @@
 
 **[Play the 56-second test](https://sportwarren-56.netlify.app/)** · [Explore the evidence](https://sportwarren-56.netlify.app/#analysis)
 
-You're in the England dugout. Palmer drew you level. Five minutes left.
-Do you go for it or hold the line?
+**Who scored last Tuesday?** In a grassroots squad, the answer is often
+buried in a group chat or in one teammate's head. SportWarren keeps the
+scoresheets together so the squad can ask about a game years later.
+The Euro final shows what the analyst can tell us when every pass is
+recorded. The six-a-side example shows what it can do with just a tally.
 
 Freeze the Euro 2024 final at 85:00. Ask a question, inspect the evidence
 and then play the next minute. Save both the read and what happened next.
@@ -85,7 +88,7 @@ advance. Downloads and investigation details are optional.
    expands the investigation without leaving the presentation.
 4. **1:15** - Choose **Play the next minute**. Watch the final possession,
    then compare the result to the earlier answer. Save the moment.
-5. **1:40** - Pick **Take it to six-a-side**. This labelled example
+5. **1:40** - Pick **Back to Tuesday night**. This labelled example
    uses fictional players, not a private squad. In the integrated app,
    **Ask the scoresheet** opens the same panel used by real groups.
    A tally supports **Who scored?**, not **When did it change?**

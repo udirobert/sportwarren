@@ -85,7 +85,7 @@ timings.
 2. **0:25** — Compare the 12:52 either side of Palmer's equaliser: Spain go from 12 to 45 completed passes starting in midfield; England from 20 to 8. This measures ball circulation, not possession or pressing.
 3. **0:55** — Press the right arrow for **See how we know**. Claude selects evidence via the Messages API. The Agent SDK writes the verdict. ClickHouse/chDB calculates the separate five-minute windows.
 4. **1:20** — Choose **Play the next minute**. Compare what happens with the read captured at 85:00. This is evidence, not a prediction.
-5. **1:45** — **Take it to six-a-side**. Today it's a European final. Tomorrow it's the game your friends played last Tuesday.
+5. **1:45** — **Back to Tuesday night**. Today it's a European final. Tomorrow it's the game your friends played last Tuesday.
 
 ## Credits
 

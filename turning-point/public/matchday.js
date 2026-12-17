@@ -19,6 +19,12 @@ export function mountMatchday(root, {
   const stage = document.createElement('dialog');
   stage.className = 'md-stage';
   stage.setAttribute('aria-label', 'The 56-second test');
+  const crowd = Array.from({ length: 13 }, (_, row) => Array.from({ length: 82 }, (_, col) => {
+    const x = col * 8 + (row % 2) * 4;
+    const y = 96 + row * 7 + 48 * Math.sin(Math.PI * x / 640);
+    const colour = ['cream', 'cream', 'mustard', 'red', 'ink', 'navy'][(col * 17 + row * 7 + col * row) % 6];
+    return `<path d="M${x} ${y}l4 -1" stroke="var(--${colour})" stroke-width="${2 + col % 3}"/>`;
+  }).join('')).join('');
   stage.innerHTML = `
 <div class="md-ribbon" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div class="md-top">
@@ -31,9 +37,12 @@ export function mountMatchday(root, {
 </div>
 <section class="md-act" data-act="1">
   <div class="md-copy">
-    <p class="md-dateline">BERLIN · EURO 2024 FINAL · 85:00</p>
-    <h2 class="md-h">YOU&rsquo;RE IN THE<br><em>ENGLAND</em> DUGOUT.</h2>
-    <p class="md-sub">Palmer made it 1&ndash;1. Five minutes left. Do you push for a winner or play for extra time?</p>
+    <p class="md-dateline">SportWarren · Grassroots football</p>
+    <h2 class="md-h">WHO SCORED<br><em>LAST TUESDAY?</em></h2>
+    <p class="md-sub">England have every pass on record. Our goals get buried in the group chat.</p>
+    <p class="md-sub md-promise">SportWarren keeps your squad&rsquo;s scoresheets together so you can ask who scored, even years later.</p>
+    <p class="md-setup">Try it on the Euro final &middot; 85:00</p>
+    <p class="md-sub">You&rsquo;re managing England. It&rsquo;s 1&ndash;1. Five minutes left.</p>
     <div class="md-choices">
       <button type="button" class="md-choice md-choice-go" data-md="go">Go for the win</button>
       <button type="button" class="md-choice md-choice-hold" data-md="hold">Hold the line</button>
@@ -44,8 +53,41 @@ export function mountMatchday(root, {
   </div>
   <div class="md-art">
     <div class="md-score"><span class="md-flag md-flag-es" aria-hidden="true"></span><strong data-md="score">SPAIN – ENGLAND</strong><span class="md-flag md-flag-en" aria-hidden="true"></span></div>
-    <div class="md-paperpitch"><svg data-md="poster" viewBox="0 0 120 80" role="img" aria-label="Second-half shots through 85 minutes"><g stroke="currentColor" stroke-width=".36" fill="none"><path d="M1 1H119V79H1ZM60 1V79M1 18H18V62H1M119 18H102V62H119M1 30H7V50H1M119 30H113V50H119"/><circle cx="60" cy="40" r="9.15"/><circle cx="60" cy="40" r=".6"/></g><g data-md="dots"></g></svg><div class="md-clockbadge">85:00</div></div>
-    <p class="md-key"><b>&#9679; SPAIN</b>&emsp;&#9679; ENGLAND&emsp;/&emsp;SECOND-HALF SHOTS</p>
+    <div class="md-paperpitch"><svg class="md-terrace" viewBox="0 0 640 430" role="img" aria-label="An England supporter raises a scarf above the floodlit pitch in Berlin">
+<defs>
+ <pattern id="tpFlood" width="11" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="3.8" fill="var(--cream)"/></pattern>
+ <pattern id="tpPrint" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".9" fill="var(--ink)" opacity=".26"/></pattern>
+ <pattern id="tpGrass" width="116" height="116" patternUnits="userSpaceOnUse" patternTransform="skewX(-24)"><rect width="58" height="116" fill="var(--cream)" opacity=".13"/></pattern>
+</defs>
+<rect width="640" height="430" fill="var(--navy)"/>
+<path fill="var(--cream)" opacity=".14" d="M12 30L102 56L520 245H170ZM630 30L543 48L144 260H482Z"/>
+<path d="M-20 72Q320 190 660 72V270H-20Z" fill="var(--ink)"/>
+<g transform="translate(30 9) rotate(13)"><path d="M36 34V120M48 34V120" stroke="var(--ink)" stroke-width="6"/><rect width="88" height="40" fill="url(#tpFlood)"/></g>
+<g transform="translate(526 26) rotate(-12)"><path d="M36 34V120M48 34V120" stroke="var(--ink)" stroke-width="6"/><rect width="88" height="40" fill="url(#tpFlood)"/></g>
+<path d="M-20 75Q320 195 660 75" fill="none" stroke="var(--cream)" stroke-width="5"/>
+${crowd}
+<path d="M-10 193Q320 281 650 193" fill="none" stroke="var(--red)" stroke-width="19"/>
+<path d="M80 230H560L755 430H-115Z" fill="var(--sage)"/>
+<path d="M80 230H560L755 430H-115Z" fill="url(#tpGrass)"/>
+<g stroke="var(--cream)" stroke-width="3" fill="none"><path d="M82 232H558L748 428H-108ZM320 232V430M42 275H145L117 357H-38M598 275H495L523 357H678M594 294V267L638 302V336"/><ellipse cx="320" cy="311" rx="71" ry="26"/></g>
+<g fill="var(--ink)" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round">
+<path d="M-15 438V389Q0 355 36 350L61 308Q85 281 111 310L113 347L170 430ZM640 435L636 329L616 305L602 326L608 354L561 432Z"/>
+<path d="M90 430L110 381L141 363L81 200L66 148L91 135L137 207L201 315L288 322L366 185L395 130L420 136L406 210L341 367L390 430Z" fill="var(--cream)"/>
+<path d="M93 430L116 368L154 334L126 279L175 247L213 295H277L314 247L363 275L336 339L386 430Z" fill="var(--cream)"/>
+<path d="M100 430L117 377L166 342L152 374L252 430ZM318 430L349 364L383 430Z" fill="var(--navy)" stroke="none"/>
+<path d="M123 278L172 245M315 244L366 274" stroke="var(--red)" stroke-width="11"/>
+<path d="M207 285Q187 264 191 228L184 211L192 187L216 171L223 179L246 165L272 180L291 207L286 254L270 277L277 305Q243 334 202 306Z"/>
+<path d="M198 302Q237 341 283 300" fill="none" stroke="var(--red)" stroke-width="8"/>
+<g transform="rotate(-6 238 123)">
+<path d="M29 106L442 94L464 217L419 211L400 144L76 152L65 238L23 229Z" fill="var(--red)"/>
+<path d="M42 119L430 107M54 140L421 130M24 204L64 214M418 190L458 190" stroke="var(--cream)" stroke-width="6"/>
+<path d="M110 91L372 84L367 152L108 159Z" fill="var(--red)" stroke="none"/>
+<text x="242" y="142" text-anchor="middle" fill="var(--cream)" stroke="none" font-family="Antonio,sans-serif" font-size="54" font-weight="700" letter-spacing="4">ENGLAND</text>
+<path d="M60 153L54 116L62 102L92 101L102 117L96 152ZM381 140L379 101L389 89L415 88L425 104L418 146Z" fill="var(--cream)"/>
+</g></g>
+<path fill="var(--red)" d="M235 352H250V411H235ZM215 374H270V388H215Z"/>
+<rect width="640" height="430" fill="url(#tpPrint)"/>
+</svg><div class="md-clockbadge">85:00</div></div>
   </div>
   <ol class="md-steps" data-md="steps" aria-live="polite"></ol>
 </section>
@@ -54,15 +96,15 @@ export function mountMatchday(root, {
   <p class="md-sub">England were level. Who controlled midfield?</p>
   <p class="md-source" data-md="source"></p>
   <div class="md-counter"><strong><span data-md="nowS">–</span> : <span data-md="nowE">–</span></strong><span class="md-counter-l">Midfield passes since Palmer · 12 min 52 sec</span></div>
-  <div class="md-bars"><i data-md="barS"></i><i data-md="barE"></i></div>
-  <p class="md-before">Same window before: <span data-md="prev"></span><br>Since the equaliser · Shots <span data-md="shots"></span> · Box entries <span data-md="entries"></span></p>
+  <div class="md-passmap" aria-hidden="true"><div data-md="barS"></div><div data-md="barE"></div></div>
+  <p class="md-before">One mark per completed pass. Before Palmer: <span data-md="prev"></span><br>Since Palmer: Shots <span data-md="shots"></span> · Box entries <span data-md="entries"></span></p>
   <h2 class="md-h md-h-cream" data-md="title"></h2>
   <p class="md-body" data-md="body"></p>
 </section>
 <section class="md-act md-method" data-act="method" hidden>
   <div class="md-method-inner">
     <p class="md-dateline">85:00 &middot; No hindsight</p>
-    <h2 class="md-h">How the analyst reached that verdict</h2>
+    <h2 class="md-h" data-md="methodH">What did the analyst see?</h2>
     <div class="md-explain" data-md="explain"></div>
     <dl class="md-partners">
       <div><dt>Anthropic</dt><dd data-md="claudeRole"></dd></div>
@@ -88,21 +130,31 @@ export function mountMatchday(root, {
   </div>
 </section>
 <section class="md-act" data-act="4" hidden>
-  <p class="md-dateline">BACK PAGE</p>
-  <h2 class="md-h">12 MATES.<br>ONE PITCH.</h2>
-  <p class="md-sub">Professional football has entire analytics departments. We have a WhatsApp group and one mate who remembers everything.</p>
-  <div class="md-mini">
-    <p class="md-mini-l">EXAMPLE · TUESDAY SIX-A-SIDE</p>
-    <div class="md-row"><span>Sam</span><i style="width:60%"></i><b>3</b></div>
-    <div class="md-row"><span>Alex</span><i style="width:40%"></i><b>2</b></div>
-    <div class="md-row"><span>Mo</span><i style="width:20%"></i><b>1</b></div>
+  <div class="md-friends">
+    <p class="md-dateline">Tuesday night · Six-a-side</p>
+    <h2 class="md-h">12 mates.<br>One pitch.</h2>
+    <p class="md-sub">England have a team of analysts. We have a group chat and one mate who remembers every goal.</p>
+    <p class="md-sub md-close-line">I built SportWarren so the games we play with our mates have a history, too.</p>
+    <p class="md-mark">Every match leaves a mark.</p>
+    <p class="md-note">We know who scored. Without goal times, we can&rsquo;t say when the game changed.</p>
+    <div class="md-choices">
+      <button type="button" class="md-ask-first" data-md="scoresheet">Ask the scoresheet</button>
+      <button type="button" class="md-ask-first" data-md="explore">Explore the evidence</button>
+    </div>
   </div>
-  <p class="md-sub md-close-line">I built SportWarren to preserve that history. Today at Craven Cottage, I built the analyst to help us understand it.</p>
-  <p class="md-mark">Every match leaves a mark.</p>
-  <p class="md-note">We know who scored. Without goal times, we can&rsquo;t say when the game changed.</p>
-  <div class="md-choices">
-    <button type="button" class="md-ask-first" data-md="scoresheet">Ask the scoresheet</button>
-    <button type="button" class="md-ask-first" data-md="explore">Explore the evidence</button>
+  <div class="md-phone" role="group" aria-label="Example group chat">
+    <div class="md-chathead"><span aria-hidden="true">12</span><div>Tuesday Night FC<small>12 mates · Example chat</small></div></div>
+    <div class="md-chats">
+      <p><b>Mo</b>Who scored tonight? I lost count.<small>21:14</small></p>
+      <p><b>Sam</b>Pretty sure I got four&hellip;<small>21:15</small></p>
+      <div class="md-slip"><b>SportWarren · Scoresheet</b>
+        <div class="md-row"><span>Sam</span><i style="width:60%"></i><b>3</b></div>
+        <div class="md-row"><span>Alex</span><i style="width:40%"></i><b>2</b></div>
+        <div class="md-row"><span>Mo</span><i style="width:20%"></i><b>1</b></div>
+        <small>6 goals recorded · No timestamps</small>
+      </div>
+      <p><b>Alex</b>Three, mate. The post doesn&rsquo;t count.<small>21:16</small></p>
+    </div>
   </div>
 </section>
 <footer class="md-guide">
@@ -126,13 +178,13 @@ export function mountMatchday(root, {
   q('[data-md="scoresheet"]').hidden = !kickabout;
 
   const beats = {
-    1: ['01 / 05', 'You’re managing England. Pick one of the two tactics.'],
+    1: ['01 / 05', 'We all remember Palmer’s equaliser. Who remembers yours?'],
     reading: ['01 / 05', 'Checking the match record up to 85:00…'],
-    2: ['02 / 05', 'England got the equaliser. Spain kept the ball.', 'See how we know', () => act('method')],
+    2: ['02 / 05', 'For every pass England completed in midfield, Spain made more than five.', 'See how we know', () => act('method')],
     method: ['03 / 05', 'The analyst saw nothing after 85:00. Now we will.', 'Play the next minute', playMinute],
     3: ['04 / 05', 'Watch the run into the box.'],
-    goal: ['04 / 05', 'We didn’t predict the goal. We could see the pressure building.', 'Take it to six-a-side', () => act(4)],
-    4: ['05 / 05', 'What happens when the one mate who remembers everything stops coming?', 'Start again', openShow],
+    goal: ['04 / 05', 'We didn’t predict the goal. We could see the pressure building.', 'Back to Tuesday night', () => act(4)],
+    4: ['05 / 05', 'What happens when that mate stops coming?', 'Start again', openShow],
   };
   const advance = q('[data-md="advance"]');
   let forward;
@@ -176,21 +228,8 @@ export function mountMatchday(root, {
     q('[data-md="go"]').disabled = !ready || busy;
     q('[data-md="hold"]').disabled = !ready || busy;
     q('[data-md="ask"]').disabled = !ready || busy;
-    if (!ready) return; // never stamp a stale score or future dots on the poster
+    if (!ready) return; // Never show the later score on the opening poster.
     setText('[data-md="score"]', 'SPAIN ' + state.score[0] + ' – ' + state.score[1] + ' ENGLAND');
-    const dots = q('[data-md="dots"]');
-    dots.replaceChildren();
-    for (const shot of state.shots || []) {
-      const [px, py] = shot.team ? [120 - shot.x, 80 - shot.y] : [shot.x, shot.y];
-      const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-      dot.setAttribute('cx', px);
-      dot.setAttribute('cy', py);
-      dot.setAttribute('r', shot.outcome === 'Goal' ? 1.9 : 1.15);
-      dot.setAttribute('fill', shot.team ? 'var(--mustard)' : 'var(--red)');
-      dot.setAttribute('stroke', 'var(--cream)');
-      dot.setAttribute('stroke-width', '.3');
-      dots.append(dot);
-    }
   }
 
   async function decide(choice) {
@@ -236,8 +275,10 @@ export function mountMatchday(root, {
       setText('[data-md="lfRole"]', recorded || trace?.langfuse === 'sent'
         ? `${recorded ? 'Original trace' : 'Trace sent'}: ${trace.steps.length} steps in ${(trace.ms / 1000).toFixed(1)}s, including citation checks.`
         : trace?.langfuse === 'failed' ? 'Trace export unavailable. Steps shown locally.' : 'Cloud tracing off. Steps shown locally.');
-      setText('[data-md="explain"]', result.source?.startsWith('Claude')
-        ? 'Claude chose what to investigate. We masked the team and player names and gave it nothing beyond 85:00.'
+      const claudeRead = !!result.source?.startsWith('Claude');
+      setText('[data-md="methodH"]', claudeRead ? 'Could Claude peek at the result?' : 'What did the analyst see?');
+      setText('[data-md="explain"]', claudeRead
+        ? 'No. We hid the names, stopped the clock at 85:00 and asked who had control.'
         : 'This read uses the local scoresheet. Only events through 85:00 count.');
       setText('[data-md="title"]', result.title);
       setText('[data-md="body"]', result.body);
@@ -252,9 +293,14 @@ export function mountMatchday(root, {
       setText('[data-md="prev"]', 'Spain ' + prev[0] + ' · England ' + prev[1]);
       setText('[data-md="shots"]', shots[0] + ' : ' + shots[1]);
       setText('[data-md="entries"]', entries[0] + ' : ' + entries[1]);
-      const maxV = Math.max(cur[0], cur[1], 1);
-      q('[data-md="barS"]').style.width = (cur[0] / maxV * 100) + '%';
-      q('[data-md="barE"]').style.width = (cur[1] / maxV * 100) + '%';
+      ['barS', 'barE'].forEach((key, i) => {
+        const group = q(`[data-md="${key}"]`);
+        group.replaceChildren(...Array.from({ length: cur[i] }, (_, n) => {
+          const mark = document.createElement('i');
+          mark.style.animationDelay = `${n * 18}ms`;
+          return mark;
+        }));
+      });
       const findings = q('[data-md="findings"]');
       findings.replaceChildren();
       for (const step of result.investigation?.steps || []) {

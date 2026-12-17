@@ -1069,8 +1069,6 @@ body {
   aspect-ratio: 1;
   font-size: clamp(15px, 1.9vw, 30px);
 }
-.md-key { font: 700 clamp(9px, 0.8vw, 13px) 'JetBrains Mono', monospace; margin-top: 16px; color: var(--mustard); }
-.md-key b { color: var(--cream); }
 .md-dateline {
   font-family: 'JetBrains Mono', monospace;
   font-size: 11px;
@@ -1162,8 +1160,8 @@ body {
   line-height: 1;
   letter-spacing: 0.02em;
 }
-.md-act[data-act="2"] .md-counter strong::before { content: 'ESP  '; font-size: 0.27em; color: var(--cream); }
-.md-act[data-act="2"] .md-counter strong::after { content: '  ENG'; font-size: 0.27em; color: var(--mustard); }
+.md-act[data-act="2"] .md-counter strong::before { content: 'SPAIN  '; font-size: 0.22em; color: var(--cream); letter-spacing: 0.1em; }
+.md-act[data-act="2"] .md-counter strong::after { content: '  ENGLAND'; font-size: 0.22em; color: var(--mustard); letter-spacing: 0.1em; }
 .md-counter-l {
   display: block;
   font-family: 'JetBrains Mono', monospace;
@@ -1174,16 +1172,6 @@ body {
   opacity: 0.8;
   margin-top: 6px;
 }
-.md-bars { display: flex; flex-direction: column; gap: 6px; width: min(480px, 80vw); }
-.md-bars i {
-  display: block;
-  height: 12px;
-  transform-origin: left;
-  transform: scaleX(0);
-  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.md-bars i:first-child { background: var(--red); }
-.md-bars i:last-child { background: var(--mustard); }
 .md-before { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--cream); opacity: 0.75; }
 .md-body { max-width: 62ch; font-size: clamp(14px, 1.7vw, 18px); line-height: 1.55; }
 .md-clockbadge {
@@ -1282,16 +1270,12 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   .md-stamp-in { animation: none; }
-  .md-bars i { transition: none; }
 }
 
 /* ---- matchday mode · polish ---- */
 .md-act[data-act="2"] { position: relative; }
 .md-stage .md-h:focus { outline: none; }
 .md-act[data-act="3"] { overflow: hidden; }
-.md-act[data-act="2"] .md-bars { transform-origin: left; animation: mdSweep 0.75s ease-out both; }
-.md-bars i { width: 0; max-width: 100%; }
-@keyframes mdSweep { from { transform: scaleX(0.03); } to { transform: scaleX(1); } }
 .md-stage .md-steps:not(:empty)::before {
   content: 'DID ENGLAND TAKE CONTROL?';
   display: block;
@@ -1321,7 +1305,6 @@ body {
   .md-brand { font-size: 10px; }
   .md-copy { gap: 10px; }
   .md-art { max-width: 330px; }
-  .md-key { font-size: 8px; }
   .md-copy .md-h { font-size: clamp(32px, 10vw, 42px); }
   .md-choices { gap: 7px; }
   .md-copy .md-choice { font-size: 19px; padding: 10px 15px; }
@@ -1332,11 +1315,6 @@ body {
   .md-stamp .md-choice { font-size: 18px; padding: 12px; }
   .masthead { flex-wrap: wrap; gap: 6px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .md-act[data-act="2"] .md-bars { animation: none; }
-}
-/* bar fill now driven by width; neutralise legacy scaleX(0) */
-.md-bars i { transform: none; transition: none; }
 .md-explain { margin: 12px 0; font: 1.15em/1.35 Georgia, serif; }
 .md-act[data-act="2"], .md-act[data-act="4"] { gap: clamp(6px, 1vh, 12px); }
 .md-act[data-act="2"] .md-sub, .md-act[data-act="4"] .md-sub {
@@ -1402,4 +1380,68 @@ body {
   .md-audit { margin-top: 8px; }
   .md-act[data-act="3"] { min-height: 455px; }
   .md-act[data-act="1"] .md-choice { padding-inline: 10px; }
+}
+
+/* ---- matchday mode · illustrated poster, passmarks, closing chat ---- */
+.md-terrace { display: block; width: 100%; height: auto; }
+.md-act[data-act="1"] .md-copy { gap: clamp(8px, 1.55vh, 18px); }
+.md-act[data-act="1"] .md-copy .md-h { font-size: clamp(38px, min(6.3vw, 10.2vh), 106px); }
+.md-copy .md-promise { font-weight: bold; color: var(--navy); }
+.md-setup { width: 100%; padding-top: 12px; border-top: 1px dashed var(--ink); color: var(--red); font: 800 13px/1.3 'JetBrains Mono',monospace; text-transform: uppercase; letter-spacing: .08em; }
+.md-art .md-clockbadge { bottom: -1vw; }
+.md-passmap { width: min(460px, 85vw); display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.md-passmap > div { display: grid; align-content: start; grid-template-columns: repeat(9, 1fr); gap: 5px; }
+.md-passmap i { height: clamp(5px, 1.2vh, 11px); background: var(--cream); transform: skew(-15deg); }
+.md-passmap > div + div i { background: var(--mustard); }
+@media (prefers-reduced-motion: no-preference) {
+  .md-passmap i { animation: mdInk 0.2s ease-out backwards; }
+  @keyframes mdInk { from { opacity: 0; transform: translateY(-5px); } }
+}
+.md-stamp {
+  background-image: repeating-conic-gradient(from -5deg at 50% 100%, transparent 0 9deg, rgba(0, 0, 0, 0.055) 9deg 18deg);
+}
+.md-act[data-act="4"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(330px, 420px);
+  align-content: center;
+  align-items: center;
+  gap: 6vw;
+  padding-inline: max(6vw, calc((100vw - 1140px) / 2));
+  text-align: left;
+}
+.md-friends { display: grid; gap: clamp(12px, 2.3vh, 26px); justify-items: start; }
+.md-friends .md-choices { justify-content: start; }
+.md-friends .md-h { font-size: clamp(44px, 6.4vw, 96px); }
+.md-phone {
+  border: 6px solid var(--ink);
+  border-radius: 30px;
+  box-shadow: 7px 9px var(--navy);
+  background: var(--cream);
+  overflow: hidden;
+  transform: rotate(2deg);
+  font: 17px / 1.25 Georgia, serif;
+  max-width: 100%;
+}
+.md-chathead { background: var(--sage); color: var(--cream); display: flex; align-items: center; gap: 12px; padding: 16px 20px; font: 700 24px Antonio, sans-serif; }
+.md-chathead span { background: var(--mustard); color: var(--ink); border-radius: 50%; padding: 8px 13px; flex: none; }
+.md-phone small, .md-phone b { display: block; font: 700 11px / 1.4 'JetBrains Mono', monospace; }
+.md-chats { display: grid; gap: 10px; padding: 16px; background: radial-gradient(#0002 1px, transparent 1px) 0 0 / 8px 8px; }
+.md-chats p, .md-slip { width: 88%; background: var(--cream); border: 1px solid var(--ink); border-radius: 0 12px 12px 12px; padding: 8px 12px; }
+.md-chats b { color: var(--navy); margin-bottom: 4px; }
+.md-chats small { text-align: right; font-size: 10px; }
+.md-slip { justify-self: end; border: 2px solid var(--ink); border-radius: 10px 0 10px 10px; box-shadow: 3px 3px var(--ink); padding: 12px; }
+.md-slip > b { color: var(--red); text-transform: uppercase; }
+.md-slip small { margin-top: 6px; }
+@media (max-width: 800px) {
+  .md-act[data-act="1"] .md-copy { gap: 9px; }
+  .md-act[data-act="1"] .md-copy .md-h { font-size: clamp(38px, 11vw, 56px); }
+  .md-setup { font-size: 11px; }
+  .md-act[data-act="4"] { grid-template-columns: 1fr; gap: 22px; text-align: center; padding-inline: 6vw; }
+  .md-friends { justify-items: center; }
+  .md-friends .md-choices { justify-content: center; }
+  .md-friends .md-h { font-size: clamp(34px, 10vw, 54px); }
+  .md-phone { width: min(100%, 340px); margin: 0 auto; transform: rotate(1.2deg); font-size: 14px; }
+  .md-chathead { font-size: 18px; padding: 12px 14px; }
+  .md-chathead span { padding: 6px 10px; }
+  .md-terrace { max-height: 46dvh; }
 }
