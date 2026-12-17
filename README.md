@@ -1,5 +1,11 @@
 # SportWarren
 
+> **kickoff() at Craven Cottage | Anthropic: Ask the Cottage**
+>
+> England drew level. Did they take control? Freeze the Euro final at 85:00, ask Claude, then see the next minute.
+>
+> **[The Turning Point: run the demo and see what I built today](docs/hackathons/kickoff-2026.md)**. SportWarren is an existing grassroots football product. This branch adds evidence-based match analysis to it.
+
 **The spreadsheet is a love letter. We built a better home for it.**
 
 There's a group in Scotland that has been playing football together for thirty years. Fathers and sons. Friendships that outlasted jobs, marriages, injuries. Every week, same pitch, same natter about who's going in goal. And for thirty years, someone maintained a spreadsheet. Goals scored. Attendance. Form. Head-to-head records going back to the nineties. No prize for it. The spreadsheet will never be seen by anyone outside the group. But it keeps going — because the alternative (letting it all disappear) feels like a small betrayal of something that matters.

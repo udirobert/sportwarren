@@ -39,7 +39,9 @@
     "assets:stories": "tsx scripts/render-stories.tsx",
     "goat:demo": "tsx scripts/goat-agent-demo.ts",
     "goat:deploy:dry-run": "tsx scripts/deploy-to-goat.ts",
-    "prepare": "husky"
+    "prepare": "husky",
+    "turning-point:prepare": "npm --prefix turning-point ci --omit=optional && npm --prefix turning-point run prepare:match && npm --prefix turning-point run prepare:midfield",
+    "turning-point:test": "npm --prefix turning-point test"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

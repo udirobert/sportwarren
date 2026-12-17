@@ -21,6 +21,9 @@ import { prisma } from '@/lib/db';
 import { SharePayoffButton } from './SharePayoffButton';
 import { NextGameCommit } from './NextGameCommit';
 import { ClipReview } from '@/components/session/ClipReview';
+import { AskScoresheet } from '@/components/session/AskScoresheet';
+import { saveSessionMoment } from '@/server/actions/save-session-moment';
+import { archivedResult as pickArchivedMatch, sessionRead } from '@/lib/match/session-intelligence';
 import { DEMO_CLIP_SRC, generateDemoDetections } from '@/lib/clip-review/demo';
 import { MiniAvatar } from '../../../../preview/_components/MiniAvatar';
 import {
@@ -143,6 +146,8 @@ export default async function AnalysisPage({ params }: PageProps) {
   if (!session) notFound();
 
   const profileId = player.playerProfile.id;
+  const archivedMatch = pickArchivedMatch(session.matches);
+  const read = archivedMatch && sessionRead(archivedMatch, profileId);
   const myStats = session.matches.flatMap((m) => m.playerStats).filter((s) => s.profileId === profileId);
 
   const myGoals = myStats.reduce((s, st) => s + st.goals, 0);
@@ -340,6 +345,13 @@ export default async function AnalysisPage({ params }: PageProps) {
         />
         <NextGameCommit playerToken={playerToken} sessionId={sessionId} />
       </V3Reveal>
+
+      {read && (
+        <AskScoresheet
+          record={read}
+          save={session.status === 'completed' ? saveSessionMoment.bind(null, playerToken, sessionId, archivedMatch.id) : undefined}
+        />
+      )}
 
       <V3Reveal delay={100}>
         <V3SectionLabel marginTop={32}>Clip review · pilot</V3SectionLabel>

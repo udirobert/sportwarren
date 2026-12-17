@@ -30,6 +30,9 @@ import {
 } from '@/server/services/perception/aggregate';
 import { getScenarioById } from '@/server/services/perception/scenarios';
 import { RecapViewedTracker } from './RecapViewedTracker';
+import { AskScoresheet } from '@/components/session/AskScoresheet';
+import { saveSessionMoment } from '@/server/actions/save-session-moment';
+import { archivedResult as pickArchivedMatch, sessionRead } from '@/lib/match/session-intelligence';
 
 interface PageProps {
   params: Promise<{ sessionId: string; playerToken: string }>;
@@ -143,13 +146,9 @@ export default async function RecapPage({ params }: PageProps) {
   // The recap is an archive entry first. Prefer the verified/finalized result
   // when a session has more than one match, then fall back to the newest
   // submitted result so the actual evening is still visible during review.
-  const archivedMatch = [...session.matches]
-    .sort((a, b) => {
-      const aVerified = a.status === 'verified' || a.status === 'finalized' ? 1 : 0;
-      const bVerified = b.status === 'verified' || b.status === 'finalized' ? 1 : 0;
-      return bVerified - aVerified || b.matchDate.getTime() - a.matchDate.getTime();
-    })[0];
-  const archivedResult = archivedMatch && archivedMatch.homeScore !== null && archivedMatch.awayScore !== null
+  const archivedMatch = pickArchivedMatch(session.matches);
+  const read = archivedMatch && sessionRead(archivedMatch, profileId);
+  const archivedResult = archivedMatch && archivedMatch.homeSquadId !== archivedMatch.awaySquadId && archivedMatch.homeScore !== null && archivedMatch.awayScore !== null
     ? `${archivedMatch.homeSquad.name} ${archivedMatch.homeScore}–${archivedMatch.awayScore} ${archivedMatch.awaySquad.name}`
     : null;
   const matchState = archivedMatch?.status === 'verified' || archivedMatch?.status === 'finalized'
@@ -268,6 +267,13 @@ export default async function RecapPage({ params }: PageProps) {
           </span>
         </div>
       </V3SolidCard>
+
+      {read && (
+        <AskScoresheet
+          record={read}
+          save={session.status === 'completed' ? saveSessionMoment.bind(null, playerToken, sessionId, archivedMatch.id) : undefined}
+        />
+      )}
 
       {/* Personal contribution */}
       <div style={{ display: 'flex', gap: 28, alignItems: 'center', marginBottom: 28 }}>

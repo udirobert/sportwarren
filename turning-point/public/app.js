@@ -125,13 +125,16 @@ async function seek(next, { celebrate = false, reset = false } = {}) {
   $('ledger').hidden = true;
   $('verdictBox').hidden = false;
   $('frozenBox').hidden = true;
+  if ($('shareMoment')) $('shareMoment').hidden = true;
   $('traceBox').open = false;
   renderInvestigationMeta(null);
   $('askError').hidden = true;
   $('scrubber').style.setProperty('--progress', ((at - AT_MIN) / (AT_MAX - AT_MIN) * 100) + '%');
   syncControls();
   try {
-    const state = await (await fetch(api + '/match?at=' + at)).json();
+    const res = await fetch(api + '/match?at=' + at);
+    if (!res.ok) throw new Error('Snapshot unavailable');
+    const state = await res.json();
     if (id === revision) render(state, celebrate);
   } catch {
     if (id === revision) showLoadError();
@@ -179,6 +182,7 @@ async function investigate(question) {
   $('traceDl')._investigation = null;
   $('revealBtn').hidden = true;
   $('dlBtn').hidden = true;
+  if ($('shareMoment')) $('shareMoment').hidden = true;
   $('frozenBox').hidden = true;
   frozen = null;
   const ledger = $('ledger');
@@ -236,7 +240,7 @@ async function investigate(question) {
       ledger.hidden = true;
       displayStory(lastState);
     }
-    stopAskUI(); // always release, even if revision changed
+    if (!lifetime.signal.aborted) stopAskUI(); // release only while still mounted
   }
 }
 
@@ -937,9 +941,10 @@ if (shareBtn) {
     if (!onShare || !lastState || inFlight || !lastState.insight) return;
     const st = $('shareStatus');
     try {
-      await onShare({ at: lastState.at, title: lastState.insight.title, body: lastState.insight.body });
-      if (st) st.textContent = 'Link copied — send it in your group chat';
-    } catch {
+      const shared = await onShare({ at: lastState.at, title: lastState.insight.title, body: lastState.insight.body });
+      if (st) st.textContent = shared === 'shared' ? 'Shared — squad can open it' : 'Link copied — send it in your group chat';
+    } catch (err) {
+      if (err && err.name === 'AbortError') return; // user closed the share sheet
       if (st) st.textContent = 'Could not share — copy the address bar instead';
     }
     if (st) setTimeout(() => { st.textContent = ''; }, 2500);
