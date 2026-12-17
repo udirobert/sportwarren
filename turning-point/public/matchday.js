@@ -34,6 +34,7 @@ export function mountMatchday(root, {
     <p class="md-dateline">BERLIN · EURO 2024 FINAL · 85:00</p>
     <h2 class="md-h">YOU&rsquo;RE IN THE<br><em>ENGLAND</em> DUGOUT.</h2>
     <p class="md-sub">I need you to make a decision. It&rsquo;s the 85th minute. Palmer&rsquo;s made it 1&ndash;1. What do you do?</p>
+    <div class="md-pick">Make your call <span aria-hidden="true">&#10549;</span></div>
     <div class="md-choices">
       <button type="button" class="md-choice md-choice-go" data-md="go">Go for it</button>
       <button type="button" class="md-choice md-choice-hold" data-md="hold">Hold the line</button>
@@ -59,10 +60,20 @@ export function mountMatchday(root, {
   <h2 class="md-h md-h-cream" data-md="title"></h2>
   <p class="md-body" data-md="body"></p>
   <div class="md-choices">
-    <button type="button" class="md-choice md-choice-go" data-md="play">Let&rsquo;s see what happened next &rarr;</button>
     <button type="button" class="md-t-btn" data-md="work">Show work</button>
+    <button type="button" class="md-choice md-choice-go" data-md="play">Let&rsquo;s see what happened next &rarr;</button>
   </div>
-  <aside data-md="workPanel" class="md-work" hidden><p>INVESTIGATION · THROUGH 85:00</p><div class="md-explain" data-md="explain"></div><ol data-md="findings"></ol><button type="button" class="md-t-btn" data-md="back">Back to the verdict &rarr;</button></aside>
+  <aside data-md="workPanel" class="md-work" hidden>
+    <p>INVESTIGATION · THROUGH 85:00</p>
+    <div class="md-explain" data-md="explain"></div>
+    <dl class="md-partners">
+      <div><dt>Anthropic</dt><dd data-md="claudeRole"></dd></div>
+      <div><dt>ClickHouse</dt><dd data-md="chRole"></dd></div>
+      <div><dt>Langfuse</dt><dd data-md="lfRole"></dd></div>
+    </dl>
+    <button type="button" class="md-t-btn" data-md="back">Back to the verdict</button>
+    <ol data-md="findings"></ol>
+  </aside>
 </section>
 <section class="md-act" data-act="3" hidden>
   <div class="md-clockbadge"><span data-md="clock">85:00</span></div>
@@ -100,7 +111,7 @@ export function mountMatchday(root, {
     <button type="button" class="md-t-btn" data-md="explore">Explore the evidence</button>
   </div>
 </section>
-<footer class="md-foot"><img class="md-logo" alt="StatsBomb"><span>Data: StatsBomb Open Data · Second-half replay · Berlin 2024</span></footer>`;
+<footer class="md-foot"><img class="md-logo" alt="StatsBomb"><span>StatsBomb Open Data</span><span class="md-credits"><b>Anthropic</b> · Analysis &nbsp; <b>ClickHouse</b> · 5 min windows &nbsp; <b>Langfuse</b> · Tracing</span></footer>`;
   host.append(stage);
 
   const q = (sel) => stage.querySelector(sel);
@@ -126,12 +137,17 @@ export function mountMatchday(root, {
   }
 
   const panel = q('[data-md="workPanel"]');
+  function pointTo(key) {
+    stage.querySelector('.md-cued')?.classList.remove('md-cued');
+    if (key) q(`[data-md="${key}"]`).classList.add('md-cued');
+  }
   function toggleWork(open) {
     panel.hidden = !open;
     for (const child of panel.parentElement.children) {
       if (child !== panel) child.inert = open;
     }
-    q(open ? '[data-md="back"]' : '[data-md="work"]').focus({ preventScroll: true });
+    pointTo(open ? 'back' : 'play');
+    q(open ? '[data-md="back"]' : '[data-md="play"]').focus({ preventScroll: true });
     stage.scrollTop = 0;
   }
 
@@ -194,6 +210,18 @@ export function mountMatchday(root, {
       const st = getState();
       setText('[data-md="call"]', 'Your call · ' + call);
       setText('[data-md="source"]', result.source || 'Analysis');
+      const trace = result.investigation;
+      const recorded = trace?.recorded === true;
+      const window = st.curve?.find(row => row.t === st.at);
+      setText('[data-md="claudeRole"]', result.source?.startsWith('Claude')
+        ? `Claude API chose the tools. Agent SDK wrote the verdict${recorded ? ' (recorded)' : ''}.`
+        : 'Claude did not generate this answer. See the source on the verdict.');
+      setText('[data-md="chRole"]', window
+        ? `chDB counted midfield passes in rolling windows. Last 5 min: Spain ${window.spain}, England ${window.england}.`
+        : 'Rolling five-minute chart unavailable in this replay.');
+      setText('[data-md="lfRole"]', recorded || trace?.langfuse === 'sent'
+        ? `${recorded ? 'Original trace' : 'Trace sent'}: ${trace.steps.length} steps in ${(trace.ms / 1000).toFixed(1)}s, including citation checks.`
+        : trace?.langfuse === 'failed' ? 'Trace export unavailable. Steps shown locally.' : 'Cloud tracing off. Steps shown locally.');
       setText('[data-md="explain"]', result.source?.startsWith('Claude')
         ? 'Claude chose what to investigate. We masked the team and player names and gave it nothing beyond 85:00.'
         : 'This read uses the local scoresheet. Only events through 85:00 count.');
@@ -223,6 +251,7 @@ export function mountMatchday(root, {
         findings.append(li);
       }
       act(2);
+      pointTo('work');
     } catch {
       if (my === v && stage.open) {
         const err = q('[data-md="err"]');
@@ -256,6 +285,7 @@ export function mountMatchday(root, {
   }
 
   async function playMinute() {
+    pointTo(null);
     const my = ++v;
     finished = false;
     q('[data-md="skip"]').hidden = false;
@@ -310,6 +340,7 @@ export function mountMatchday(root, {
       setText('[data-md="frozenS"]', ins.source || '');
       setText('.md-tear-l', 'Your call: ' + (call || 'WATCHED') + ' · Read locked at 85:00');
       q('[data-md="stamp"]').hidden = false;
+      pointTo('keep');
       q('[data-md="stamp"]').classList.remove('md-stamp-in');
       void q('[data-md="stamp"]').offsetWidth;
       q('[data-md="stamp"]').classList.add('md-stamp-in');
@@ -344,6 +375,7 @@ export function mountMatchday(root, {
   }
 
   function openShow() {
+    pointTo(null);
     call = null;
     busy = true; // block decisions until fresh 85:00 state lands
     finished = false;
@@ -405,10 +437,17 @@ export function mountMatchday(root, {
   on('[data-md="back"]', () => toggleWork(false));
   on('[data-md="retry"]', openShow);
   on('[data-md="skip"]', () => { if (skipNow) skipNow(); });
-  on('[data-md="keep"]', async () => { await downloadSnapshot(); if (v) setText('[data-md="keep"]', 'Moment saved ✓'); });
-  on('[data-md="next"]', () => act(4));
+  on('[data-md="keep"]', async () => {
+    const current = v;
+    await downloadSnapshot();
+    if (v === current && stage.dataset.act === '3') {
+      setText('[data-md="keep"]', 'Moment saved ✓');
+      pointTo('next');
+    }
+  });
+  on('[data-md="next"]', () => { act(4); pointTo(kickabout ? 'scoresheet' : 'what'); });
   on('[data-md="scoresheet"]', () => closeShow('kickabout'));
-  on('[data-md="what"]', () => { q('[data-md="whatNote"]').hidden = !q('[data-md="whatNote"]').hidden; });
+  on('[data-md="what"]', () => { q('[data-md="whatNote"]').hidden = !q('[data-md="whatNote"]').hidden; pointTo('replay'); });
   on('[data-md="replay"]', openShow);
   on('[data-md="explore"]', () => closeShow());
   stage.addEventListener('close', () => { v++; }, { signal: lifetime.signal });

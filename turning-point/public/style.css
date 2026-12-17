@@ -1377,3 +1377,56 @@ body {
   .md-act[data-act="2"] .md-choice { font-size: 18px; padding: 10px 14px; }
   .md-act[data-act="4"] .md-h { font-size: 46px; }
 }
+.md-pick, .md-credits, .md-partners dt {
+  font: 800 12px/1.2 'JetBrains Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.md-pick { color: var(--red); margin-bottom: -5px; }
+.md-pick span { font: bold 28px/1 Georgia, serif; vertical-align: middle; display: inline-block; }
+.md-stage .md-cued {
+  outline: 2px dashed currentColor;
+  outline-offset: -6px;
+  padding-inline: 22px;
+}
+.md-cued::before {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 10px;
+  width: 27px;
+  height: 16px;
+  background: currentColor;
+  clip-path: polygon(0 40%, 62% 37%, 55% 0, 100% 50%, 55% 100%, 61% 62%, 0 69%);
+}
+.md-act[data-act="2"] [data-md="work"].md-cued {
+  background: var(--cream);
+  color: var(--ink);
+  border-color: var(--cream);
+  font-weight: 800;
+}
+.md-act[data-act="2"] [data-md="work"].md-cued + [data-md="play"] {
+  background: transparent;
+  border: 1px solid var(--cream);
+  color: var(--cream);
+}
+.md-credits { margin-left: auto; font-size: 10px; letter-spacing: .02em; font-weight: 400; }
+.md-credits b { color: var(--navy); font-weight: 800; }
+.md-partners { border-block: 1px solid var(--cream); }
+.md-partners > div { display: grid; grid-template-columns: 125px 1fr; align-items: baseline; gap: 10px; padding: 9px 0; }
+.md-partners dt { color: var(--mustard); }
+.md-partners dd { font: 16px/1.35 Georgia, serif; }
+.md-work li { font-size: .8em; margin-block: .6em; }
+@media (prefers-reduced-motion: no-preference) {
+  .md-cued::before, .md-pick span { animation: mdPoint .85s ease-in-out 5 alternate; }
+  @keyframes mdPoint { from { transform: translateX(-4px); } to { transform: translateX(4px); } }
+}
+@media (max-width: 800px) {
+  .md-foot { flex-wrap: wrap; gap: 6px; }
+  .md-credits { width: 100%; font-size: 9px; line-height: 1.5; }
+  .md-partners > div { grid-template-columns: 1fr; gap: 4px; }
+  .md-stage .md-cued { padding-inline: 14px; }
+  .md-pick { font-size: 10px; }
+  .md-pick span { font-size: 18px; }
+  .md-act[data-act="2"] .md-choices { flex-direction: column; }
+}
