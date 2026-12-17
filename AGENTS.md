@@ -442,7 +442,17 @@ Split-brain by design — the two hosts each serve what they can:
 - **Analyst modes** (`turning-point/analyst.mjs`): `ANALYST_MODE=demo` +
   `ANTHROPIC_API_KEY` → live Claude; `test` + `TOKENROUTER_API_KEY` → free
   models; otherwise `local` — honest statistics-only answers, no model
-  verdict. Production currently runs `local` (no keys in the server env).
+  verdict. Production runs `demo` (live Claude Sonnet) — keys live in the
+  server's `shared/.env` (backed up at `.env.bak-20261217-claude`), Langfuse
+  tracing included.
+- **claude-agent-sdk native binary:** the verdict step spawns a
+  platform-specific CLI (`@anthropic-ai/claude-agent-sdk-linux-x64`, ~300MB)
+  that macOS npm never fetches. It lives once in
+  `/opt/sportwarren-api/shared/claude-agent-sdk-linux-x64` and
+  `deploy-runtime-release.sh` symlinks it into each release — recreation
+  instructions are in that script. If the sdk version in
+  `turning-point/package.json` is bumped, the shared binary must be
+  re-downloaded at the matching version.
 - `turning-point/data/` (events.json etc.) is regenerated locally with
   `pnpm turning-point:prepare` and shipped inside the Hetzner artifact.
 

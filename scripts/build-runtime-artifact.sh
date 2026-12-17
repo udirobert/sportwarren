@@ -59,10 +59,18 @@ if [ -d turning-point ]; then
   if [ ! -f "$BUILD_DIR/turning-point/data/events.json" ]; then
     echo "  ⚠ WARNING: turning-point/data missing — run 'pnpm turning-point:prepare' before building for the replay to work"
   fi
+  # The pm2 process runs with cwd = .next/standalone, so the replay engine
+  # resolves turning-point/ and src/ from inside the standalone tree — not
+  # the release root. Next's nft tracer copies an incomplete subset of the
+  # engine there (no node_modules, partial data); replace it with a symlink
+  # to the complete top-level copy.
+  rm -rf "$BUILD_DIR/.next/standalone/turning-point"
+  ln -sfn ../../turning-point "$BUILD_DIR/.next/standalone/turning-point"
   # turning-point/scorebook.mjs re-exports ../src/lib/match/scorebook.mjs —
-  # the engine can't load without it. Ship the file at the same relative path.
-  mkdir -p "$BUILD_DIR/src/lib/match"
+  # the engine can't load without it. Ship the file at both relative roots.
+  mkdir -p "$BUILD_DIR/src/lib/match" "$BUILD_DIR/.next/standalone/src/lib/match"
   cp src/lib/match/scorebook.mjs "$BUILD_DIR/src/lib/match/scorebook.mjs"
+  cp src/lib/match/scorebook.mjs "$BUILD_DIR/.next/standalone/src/lib/match/scorebook.mjs"
 fi
 
 # Copy Prisma client so @prisma/client/default.js resolves at runtime.

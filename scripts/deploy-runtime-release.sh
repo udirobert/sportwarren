@@ -33,6 +33,22 @@ if [ -d "$SHARED_DIR/.kite-passport" ]; then
   ln -sfn "$SHARED_DIR/.kite-passport" "$RELEASE_DIR/.kite-passport"
 fi
 
+# The turning-point analyst shells out to the claude-agent-sdk native CLI,
+# which ships as a platform-specific optional dependency — the macOS build
+# machine's npm install never fetches the linux-x64 binary, and at ~300MB it
+# is far too heavy to bake into every artifact. It lives once in shared/ and
+# is symlinked into each release. To (re)create it on the server:
+#   cd /tmp && npm pack @anthropic-ai/claude-agent-sdk-linux-x64@<version> \
+#     && tar -xzf anthropic-ai-claude-agent-sdk-linux-x64-*.tgz \
+#     && mv package /opt/sportwarren-api/shared/claude-agent-sdk-linux-x64
+if [ -d "$SHARED_DIR/claude-agent-sdk-linux-x64" ]; then
+  _SDK_LINK_DIR="$RELEASE_DIR/turning-point/node_modules/@anthropic-ai"
+  if [ -d "$_SDK_LINK_DIR" ]; then
+    rm -rf "$_SDK_LINK_DIR/claude-agent-sdk-linux-x64"
+    ln -sfn "$SHARED_DIR/claude-agent-sdk-linux-x64" "$_SDK_LINK_DIR/claude-agent-sdk-linux-x64"
+  fi
+fi
+
 if [ -f "$SHARED_DIR/.env" ]; then
   ln -sfn "$SHARED_DIR/.env" "$RELEASE_DIR/.env"
   # Next.js standalone loads .env from the directory containing server.js, not
