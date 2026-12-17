@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SportWarren — The Turning Point</title>
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="ribbon" aria-hidden="true"><span class="r-red"></span><span class="r-navy"></span><span class="r-sage"></span><span class="r-mustard"></span></div>
+
+<header class="masthead">
+  <div class="brand">
+    <svg class="sw-mark" viewBox="0 0 18 14" aria-hidden="true"><rect width="18" height="3" fill="var(--red)"/><rect y="5.5" width="18" height="3" fill="var(--ink)"/><rect y="11" width="18" height="3" fill="var(--red)"/></svg>
+    <span class="brand-name">SportWarren</span>
+    <span class="brand-sep" aria-hidden="true">/</span>
+    <span class="brand-sub">Ask the Cottage</span>
+  </div>
+  <div id="modeBadge" class="mode-badge" role="status"><i class="md-dot" aria-hidden="true"></i><span id="modeText">Analysis</span></div>
+</header>
+
+<main class="page">
+  <section class="match-head">
+    <div class="hero">
+      <p class="meta-line">Euro 2024 · Final · Berlin <span class="meta-date">· 14 Jul 2024</span></p>
+      <h1 class="title">The Turning <span class="title-red">Point</span></h1>
+    </div>
+    <section class="scoreboard" aria-label="Scoreboard">
+      <div class="team team-spain">
+        <svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#c60b1e"/><rect y="5" width="30" height="10" fill="#ffc400"/></svg>
+        <span class="team-name">Spain</span>
+      </div>
+      <div class="score-wrap">
+        <span id="scoreline" class="scoreline">0&thinsp;–&thinsp;0</span>
+        <span id="clock" class="clock">45:00</span>
+      </div>
+      <div class="team team-england">
+        <span class="team-name">England</span>
+        <svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect x="12.5" width="5" height="20" fill="#ce1124"/><rect y="7.5" width="30" height="5" fill="#ce1124"/></svg>
+      </div>
+    </section>
+    <div class="head-side">
+      <p class="replay-tag">2nd half replay<br><strong>6&times;</strong></p>
+    </div>
+  </section>
+
+  <section class="timeline" aria-label="Match timeline">
+    <button id="playBtn" class="t-btn" aria-label="Play">▶</button>
+    <div class="scrub-wrap">
+      <input id="scrubber" type="range" min="2700" max="5641" step="1" value="5100" aria-label="Match time scrubber">
+      <div id="goalMarkers" class="goal-markers" aria-hidden="true"></div>
+    </div>
+    <button id="resetBtn" class="t-btn t-btn-label" aria-label="Reset to 85 minutes">&#8635; 85:00</button>
+    <button id="jumpBtn" class="t-btn t-btn-label" aria-label="Jump ahead 60 seconds">+60s</button>
+  </section>
+
+  <section class="spread">
+    <div class="col-pitch">
+      <div class="pitch-frame">
+        <svg id="pitch" viewBox="0 0 1200 800" role="group" aria-label="Football pitch with shot locations"></svg>
+        <div id="goalStamp" class="goal-stamp" hidden></div>
+      </div>
+      <div class="caption-row">
+        <button id="prevShot" class="nav-btn" aria-label="Previous shot">&#8592;</button>
+        <div id="shotCaption" class="shot-caption" aria-live="polite"></div>
+        <button id="nextShot" class="nav-btn" aria-label="Next shot">&#8594;</button>
+      </div>
+      <div class="legend">
+        <span class="lg"><i class="dot dot-spain"></i>Spain</span>
+        <span class="lg"><i class="dot dot-england"></i>England</span>
+        <span class="lg"><i class="dash"></i>Lead-up</span>
+        <span class="lg"><i class="solid-arrow"></i>Shot</span>
+      </div>
+      <div class="prev-cmp" id="prevCmp" hidden>
+        <div class="pc-head">Middle-third passes</div>
+        <div class="pc-row" id="pcPrev">
+          <span class="pc-label" id="pcPrevLabel"></span>
+          <div class="pc-bars"><div class="pc-fill pc-spain" id="pcPrevS"></div><div class="pc-fill pc-england" id="pcPrevE"></div></div>
+          <span class="pc-count" id="pcPrevCount"></span>
+        </div>
+        <div class="pc-row" id="pcCur">
+          <span class="pc-label" id="pcCurLabel"></span>
+          <div class="pc-bars"><div class="pc-fill pc-spain" id="pcCurS"></div><div class="pc-fill pc-england" id="pcCurE"></div></div>
+          <span class="pc-count" id="pcCurCount"></span>
+        </div>
+      </div>
+      <div class="compare" aria-label="Since restart comparison">
+        <div class="cmp-head">Since <span id="cmpStart">–</span></div>
+        <table class="cmp-table">
+          <thead><tr><th></th><th>Shots</th><th>xG</th><th>Box entries</th><th>Passes</th></tr></thead>
+          <tbody>
+            <tr><td class="cmp-team">Spain</td><td id="cmpS0"></td><td id="cmpS1"></td><td id="cmpS2"></td><td id="cmpS3"></td></tr>
+            <tr><td class="cmp-team">England</td><td id="cmpE0"></td><td id="cmpE1"></td><td id="cmpE2"></td><td id="cmpE3"></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="col-verdict">
+      <section id="lead" hidden>
+        <p class="eyebrow">The question at 85:00</p>
+        <h2 class="lead-h">England drew level.<br><em>Did they take control?</em></h2>
+        <p class="lead-p">Palmer made it 1–1 at 72:08. Ask the match using only what&rsquo;s happened so far.</p>
+      </section>
+
+      <form id="askForm" class="ask">
+        <label for="askInput" class="ask-label">Ask the match <span id="askWindow" class="ask-window">Evidence through 85:00</span></label>
+        <div class="ask-row">
+          <input id="askInput" type="text" maxlength="300" autocomplete="off" required placeholder="Ask about this half&hellip;">
+          <button id="askBtn" type="submit" disabled>Ask &#8594;</button>
+        </div>
+        <div class="sugg">
+          <button type="button" class="sugg-btn" data-q="Who had the best chance?">Best chance?</button>
+          <button type="button" class="sugg-btn" data-q="Who took over midfield and when?">Who won midfield?</button>
+          <button type="button" class="sugg-btn" data-q="Did England take control?" data-lead>Did England take control?</button>
+        </div>
+      </form>
+
+      <div id="askError" class="ask-error" role="alert" aria-live="polite" hidden></div>
+      <div id="askLoading" class="ask-loading" role="status" aria-live="polite" hidden>Reading the match&hellip;</div>
+
+      <div id="ledger" class="ledger" hidden>
+        <div class="ledger-head"><span id="ledgerLock">Replay locked · –</span><span id="ledgerTime">0.0s</span></div>
+        <ol id="ledgerList" class="ledger-list"></ol>
+      </div>
+
+      <div id="verdictBox" class="verdict-box" aria-live="polite">
+        <p class="src-label" id="srcLabel">Match record</p>
+        <h2 id="verdictTitle" class="verdict-title">–</h2>
+        <p id="verdictBody" class="verdict-body"></p>
+        <div class="refs" id="refs"></div>
+      </div>
+
+      <div class="action-row">
+        <button id="revealBtn" class="reveal-btn" type="button" hidden>See the next 60s &#8594;</button>
+        <button id="dlBtn" class="dl-btn" type="button" hidden>&#8595; Save moment</button>
+      </div>
+
+      <aside id="frozenBox" class="frozen" hidden>
+        <p class="fr-eyebrow" id="frEyebrow">At 85:00</p>
+        <p class="fr-q" id="frQ"></p>
+        <p class="fr-title" id="frTitle"></p>
+        <p class="fr-body" id="frBody"></p>
+        <p class="fr-goal" id="frGoal"></p>
+      </aside>
+
+      <details class="trace" id="traceBox">
+        <summary id="traceSummary">Match record</summary>
+        <div id="traceMeta" class="trace-meta"></div>
+        <ol id="traceList" class="trace-list"></ol>
+        <button id="traceDl" class="dl-btn" type="button" hidden>Download trace</button>
+      </details>
+
+      <figure id="swing" hidden>
+        <figcaption>Midfield swing <span>ClickHouse / 5 min</span></figcaption>
+        <svg id="swingSvg" viewBox="0 0 500 102" role="img" aria-label="Rolling difference in completed middle-third passes"></svg>
+        <small id="swingCaption"></small>
+      </figure>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <img src="/statsbomb.png" alt="StatsBomb" class="sb-logo" onerror="this.style.display='none'">
+    <span>Data: <a href="https://github.com/statsbomb/open-data" rel="noopener">StatsBomb Open Data</a> · EURO 2024 Final, second half · Every match leaves a mark</span>
+  </footer>
+</main>
+<script type="module">import { mountReplay } from '/app.js'; mountReplay(document.documentElement);</script>
+</body>
+</html>
