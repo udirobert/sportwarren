@@ -10,6 +10,18 @@ const MAX_QUESTION = 300;
 
 let busy = false;
 
+// The replay shell is served by the Vercel frontend while the analyst engine
+// runs on the API host, so this endpoint is called cross-origin.
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'content-type',
+};
+
+export async function OPTIONS() {
+  return new Response(null, { status: 204, headers: CORS });
+}
+
 async function readBoundedJson(request: Request): Promise<{ at?: unknown; question?: unknown } | null> {
   if (!request.body) return null;
   const reader = request.body.getReader();
@@ -41,24 +53,24 @@ async function readBoundedJson(request: Request): Promise<{ at?: unknown; questi
 export async function POST(request: Request) {
   const type = (request.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase();
   if (type !== 'application/json') {
-    return Response.json({ error: 'JSON only' }, { status: 415 });
+    return Response.json({ error: 'JSON only' }, { status: 415, headers: CORS });
   }
   if (Number(request.headers.get('content-length') ?? 0) > MAX_BODY) {
-    return Response.json({ error: 'Request too large' }, { status: 413 });
+    return Response.json({ error: 'Request too large' }, { status: 413, headers: CORS });
   }
   const body = await readBoundedJson(request);
   if (!body) {
-    return Response.json({ error: 'Malformed JSON' }, { status: 400 });
+    return Response.json({ error: 'Malformed JSON' }, { status: 400, headers: CORS });
   }
   const { at, question } = body;
   if (!Number.isInteger(at) || (at as number) < AT_MIN || (at as number) > AT_MAX) {
-    return Response.json({ error: 'Invalid time' }, { status: 400 });
+    return Response.json({ error: 'Invalid time' }, { status: 400, headers: CORS });
   }
   if (typeof question !== 'string' || question.trim().length === 0 || question.length > MAX_QUESTION) {
-    return Response.json({ error: 'Invalid question' }, { status: 400 });
+    return Response.json({ error: 'Invalid question' }, { status: 400, headers: CORS });
   }
   if (busy) {
-    return Response.json({ error: 'Analysis in progress' }, { status: 429 });
+    return Response.json({ error: 'Analysis in progress' }, { status: 429, headers: CORS });
   }
   busy = true;
   const encoder = new TextEncoder();
@@ -88,6 +100,7 @@ export async function POST(request: Request) {
     headers: {
       'Content-Type': 'application/x-ndjson; charset=utf-8',
       'Cache-Control': 'no-store, no-transform',
+      ...CORS,
     },
   });
 }

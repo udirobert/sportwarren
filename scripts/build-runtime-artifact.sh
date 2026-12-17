@@ -59,6 +59,10 @@ if [ -d turning-point ]; then
   if [ ! -f "$BUILD_DIR/turning-point/data/events.json" ]; then
     echo "  ⚠ WARNING: turning-point/data missing — run 'pnpm turning-point:prepare' before building for the replay to work"
   fi
+  # turning-point/scorebook.mjs re-exports ../src/lib/match/scorebook.mjs —
+  # the engine can't load without it. Ship the file at the same relative path.
+  mkdir -p "$BUILD_DIR/src/lib/match"
+  cp src/lib/match/scorebook.mjs "$BUILD_DIR/src/lib/match/scorebook.mjs"
 fi
 
 # Copy Prisma client so @prisma/client/default.js resolves at runtime.

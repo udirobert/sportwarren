@@ -12,13 +12,13 @@ const root = path.join(process.cwd(), 'turning-point');
  */
 const ASSETS: Record<string, { file: string; type: string; transform?: (s: string) => string }> = {
   'style.css': { file: 'public/style.css', type: 'text/css; charset=utf-8', transform: scopedCss },
-  'statsbomb.png': { file: 'data/statsbomb.png', type: 'image/png' },
+  'statsbomb.png': { file: 'public/statsbomb.png', type: 'image/png' },
   'antonio.woff2': {
-    file: 'node_modules/@fontsource-variable/antonio/files/antonio-latin-wght-normal.woff2',
+    file: 'public/fonts/antonio.woff2',
     type: 'font/woff2',
   },
   'mono.woff2': {
-    file: 'node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2',
+    file: 'public/fonts/mono.woff2',
     type: 'font/woff2',
   },
 };

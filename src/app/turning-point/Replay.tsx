@@ -39,9 +39,15 @@ export function Replay() {
   useEffect(() => {
     const root = ref.current;
     if (!root) return;
+    // The replay engine (turning-point data + node_modules) only exists on the
+    // API host — the Vercel frontend serves the shell and static assets but
+    // has no match data. In production the client calls the API host
+    // cross-origin; locally the Next dev server has everything in-process.
+    const host = window.location.hostname;
+    const base = host === 'www.sportwarren.com' || host === 'sportwarren.com' ? 'https://api.sportwarren.com' : '';
     return mountReplay(root, {
-      api: '/turning-point/api',
-      askUrl: '/api/turning-point/ask',
+      api: `${base}/api/turning-point`,
+      askUrl: `${base}/api/turning-point/ask`,
       logo: '/turning-point/assets/statsbomb.png',
       onShare: shareMoment,
     });
