@@ -418,6 +418,34 @@ The closed-loop ecosystem (`docs/flywheel.md`) bound together by:
 - **Netlify:** account `sportwarrenapp@gmail.com`. The `sportwarren-56` hackathon
   demo site was deleted 2026-12-17; `civicord-morning-sportwarren` remains.
 
+### Turning Point production architecture (`/turning-point`)
+
+Split-brain by design — the two hosts each serve what they can:
+
+- **Vercel (www)** serves the page shell + static assets. Everything the shell
+  needs is committed under `turning-point/public/` (app.js, style.css,
+  statsbomb.png, fonts/). Do not reference files in `turning-point/data/` or
+  `turning-point/node_modules` from the asset route — both are gitignored and
+  absent on Vercel.
+- **Hetzner (api.sportwarren.com)** runs the replay engine. The client in
+  `src/app/turning-point/Replay.tsx` calls `https://api.sportwarren.com`
+  cross-origin in production (CORS-enabled routes `/api/turning-point/match`
+  + `/api/turning-point/ask`); locally it stays relative because the dev
+  server has the engine in-process. Engine endpoints must live under
+  `/api/` — the artifact builder prunes every non-`/api` app route.
+- **Artifact layout gotcha:** pm2 runs with cwd = `.next/standalone` inside
+  the release, so `process.cwd()/turning-point` resolves inside the
+  standalone tree. Next's nft tracer copies an incomplete subset there —
+  `build-runtime-artifact.sh` replaces it with a symlink to the full
+  top-level copy and ships `src/lib/match/scorebook.mjs` (which
+  `turning-point/scorebook.mjs` re-exports) under both roots.
+- **Analyst modes** (`turning-point/analyst.mjs`): `ANALYST_MODE=demo` +
+  `ANTHROPIC_API_KEY` → live Claude; `test` + `TOKENROUTER_API_KEY` → free
+  models; otherwise `local` — honest statistics-only answers, no model
+  verdict. Production currently runs `local` (no keys in the server env).
+- `turning-point/data/` (events.json etc.) is regenerated locally with
+  `pnpm turning-point:prepare` and shipped inside the Hetzner artifact.
+
 ### AI tooling
 - GitHub Copilot (inline autocomplete + Copilot Chat) is used for day-to-day development
   assistance alongside other agents. Treat Copilot suggestions as drafts to review, not
