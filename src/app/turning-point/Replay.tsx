@@ -57,10 +57,11 @@ export function Replay() {
         <Link href="/" className="brand" aria-label="SportWarren home">
           <V3IdentityLine context="Ask the Cottage" marginBottom={0} />
         </Link>
+        <div className="masthead-actions"><button id="openShow" className="md-open" type="button">Matchday mode</button>
         <div id="modeBadge" className="mode-badge" role="status">
           <i className="md-dot" aria-hidden="true"></i>
           <span id="modeText">Analysis</span>
-        </div>
+        </div></div>
       </header>
 
       <main className="page">

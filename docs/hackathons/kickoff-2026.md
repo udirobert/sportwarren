@@ -2,11 +2,23 @@
 
 **Ask the Cottage / Anthropic / Craven Cottage / 17 December 2026**
 
-England drew level. Did they take control?
+**[Play the 56-second test](https://sportwarren-56.netlify.app/)** · [Explore the evidence](https://sportwarren-56.netlify.app/#analysis)
+
+You're in the England dugout. Palmer drew you level. Five minutes left.
+Do you go for it or hold the line?
 
 Freeze the Euro 2024 final at 85:00. Ask a question, inspect the evidence
 and then play the next minute. Save both the read and what happened next.
 This is a replay of real second-half events, not a live feed or a forecast.
+Your choice personalises the keepsake. It does not change history.
+
+**At the table:** the local demo calls Claude live in demo mode. The
+Messages API chooses evidence tools; the Claude Agent SDK writes the
+verdict. **On the public link:** the fixed 85:00 question replays that
+recorded Claude investigation, clearly labelled, with the original steps
+and timestamps. Other questions use the local analyst. The hosted edition
+has no model keys, private sessions or database. The [public handler](../../turning-point/public-replay.mjs)
+uses the same clock cutoff, evidence and frontend as the live demo.
 
 ## What I built today
 
@@ -17,6 +29,7 @@ rebuilding a football product for a single evening.
 
 | New for this challenge | Where to look |
 | --- | --- |
+| Fullscreen dugout decision, evidence board, animated final possession, optional stadium sound and the Tuesday-night back page | [Matchday Mode](../../turning-point/public/matchday.js) |
 | Replay clock, cutoff filter, equal-window comparison, clickable shot sequences | [Match engine](../../turning-point/match.mjs) |
 | Evidence tools, player aliases, Claude tool selection, Agent SDK verdict, citation checks and fallback | [Analyst](../../turning-point/analyst.mjs) |
 | Streaming investigation, timings, usage and optional Langfuse export | [Investigation](../../turning-point/investigation.mjs) |
@@ -58,19 +71,20 @@ Wi-Fi or a machine without the full Next.js app installed.
 
 ## Two minutes at the table
 
-1. **0:00** - Start at 1-1. Ask **Did England take control?** The model sees
-   elapsed events with team and player aliases, not the final score.
-2. **0:20** - Expand **Show work**. Follow the actual tool calls, not a
+1. **0:00** - Hand the judge the decision at 1-1. Either choice asks the
+   same question: **Did England take control?** The model sees elapsed
+   events with team and player aliases, not the final score.
+2. **0:20** - Open **Show work**. Follow the actual tool calls, not a
    scripted progress animation. Select a cited chance to see its build-up.
 3. **0:50** - Compare 12:52 either side of Palmer's goal. Spain's completed
    passes starting in the middle third rise from 12 to 45. England's fall
    from 20 to 8. That's evidence of circulation, not a measure of pressing.
-4. **1:15** - Choose **See the next 60s**. Oyarzabal scores at 85:56.
-   The earlier answer remains alongside the result. Save the moment.
-5. **1:40** - Open **Try a Tuesday night six-a-side**. This labelled example
-   uses fictional players, not a private squad. Compare **Who scored?** with
-   **When did it change?** A goal tally supports the first question, not
-   the second. The very same panel reads real records in SportWarren.
+4. **1:15** - Choose **Play the next minute**. Watch the final possession,
+   then compare the result to the earlier answer. Save the moment.
+5. **1:40** - Pick **From Berlin to Tuesday night**. This labelled example
+   uses fictional players, not a private squad. In the integrated app,
+   **Ask the scoresheet** opens the same panel used by real groups.
+   A tally supports **Who scored?**, not **When did it change?**
 
 ## What the data can support
 

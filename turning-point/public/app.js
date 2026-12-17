@@ -1,3 +1,5 @@
+import { mountMatchday } from './matchday.js';
+
 export function mountReplay(root, { api = '/api', askUrl = api + '/ask', logo = '/statsbomb.png', onShare } = {}) {
 const AT_MIN = 2700;
 const AT_MAX = 5641;
@@ -48,6 +50,7 @@ function setModeBadge(mode) {
     claude: ['Claude · Ready', 'claude'],
     tokenrouter: ['Test · TokenRouter', 'tokenrouter'],
     local: ['Offline · Local', 'local'],
+    recorded: ['Claude · Recorded', 'local'],
   };
   const [label, cls] = map[mode] || map.local;
   $('modeText').textContent = label;
@@ -58,6 +61,7 @@ function setModeBadge(mode) {
 function modeFromSource(source) {
   if (typeof source !== 'string') return null;
   if (source.startsWith('TokenRouter')) return 'tokenrouter';
+  if (source.startsWith('Claude / recorded')) return 'recorded';
   if (source.startsWith('Claude /')) return 'claude';
   return null;
 }
@@ -816,12 +820,12 @@ async function downloadSnapshot() {
   // keepsake header
   ctx.fillStyle = C('--ink');
   ctx.font = '800 18px "JetBrains Mono", monospace';
-  ctx.fillText('SPORTWARREN / ASK THE COTTAGE', 48, 72);
+  ctx.fillText(frozenCopy?.call ? 'SPORTWARREN / MY CALL: ' + frozenCopy.call : 'SPORTWARREN / ASK THE COTTAGE', 48, 72);
   ctx.fillStyle = C('--inkLight');
   ctx.fillText('EURO 2024 · FINAL · BERLIN', 48, 100);
   ctx.fillStyle = C('--ink');
   ctx.font = '700 88px Antonio, Impact, sans-serif';
-  ctx.fillText('THE TURNING POINT', 48, 180);
+  ctx.fillText(frozenCopy?.call ? '56 SECONDS LATER' : 'THE TURNING POINT', 48, 180);
 
   // navy ticket block beside the title: score + clock
   ctx.fillStyle = C('--navy');
@@ -951,9 +955,22 @@ if (shareBtn) {
   });
 }
 
-seek(ANSWER_AT, { reset: true });
+const destroyShow = mountMatchday(root, {
+  askUrl, readInvestigation, mmss, seek, setPlaying, downloadSnapshot,
+  getState: () => lastState,
+  adopt(result, question, call) {
+    lastState.insight = result;
+    frozen = { title: result.title, body: result.body, source: result.source, question, call };
+    renderInsight(result);
+    displayStory(lastState);
+    if (result.refs?.length) selectShot(result.refs[0]);
+  },
+});
+
+if (location.hash === '#analysis') seek(ANSWER_AT, { reset: true }); // matchday owns the 5100 fetch on the show path
 
 return () => {
+  destroyShow();
   revision++; // any in-flight response is now stale
   lifetime.abort();
   if (playTimer) { clearInterval(playTimer); playTimer = null; }

@@ -2,9 +2,13 @@
 
 > **kickoff() at Craven Cottage | Anthropic: Ask the Cottage**
 >
-> England drew level. Did they take control? Freeze the Euro final at 85:00, ask Claude, then see the next minute.
+> **[Play the 56-second test](https://sportwarren-56.netlify.app/)** · [Explore the evidence](https://sportwarren-56.netlify.app/#analysis)
 >
-> **[The Turning Point: run the demo and see what I built today](docs/hackathons/kickoff-2026.md)**. SportWarren is an existing grassroots football product. This branch adds evidence-based match analysis to it.
+> You're in the England dugout. Palmer drew you level. Five minutes left. Go for it or hold the line?
+>
+> [What I built today and how to run it](docs/hackathons/kickoff-2026.md). SportWarren predates the event. The analyst and Matchday Mode are new. Live Claude at the table; labelled Claude recording for the opening question online, local analysis for other questions.
+
+[![The 56-second test: you are in the England dugout](turning-point/public/programme.png)](https://sportwarren-56.netlify.app/)
 
 **The spreadsheet is a love letter. We built a better home for it.**
 

@@ -1,6 +1,6 @@
 # SportWarren — The Turning Point
 
-**England drew level. Did they take control?**
+**[Play the 56-second test](https://sportwarren-56.netlify.app/)** · [What I built today](../docs/hackathons/kickoff-2026.md)
 
 At 85:00 of the Euro 2024 final, freeze the match and ask Claude. Inspect the shots behind its answer, then play the next minute. The saved moment pairs what the analyst knew then with what happened next.
 
@@ -41,7 +41,10 @@ npm test
 npm start                # listens on http://127.0.0.1:4317 (PORT to override)
 ```
 
-Localhost only; nothing is deployed.
+This runner listens on localhost only. The public Netlify edition replays
+the recorded Claude answer to "Did England take control?" at 85:00 only.
+Other public questions run locally against the elapsed evidence. No model
+secrets, Langfuse credentials or private SportWarren records are deployed.
 
 ## Configuration (.env, never committed)
 
@@ -78,11 +81,11 @@ timings.
 
 ## Demo script (2 minutes)
 
-1. **0:00** — Open http://127.0.0.1:4317. At 85:00 it's 1–1. Ask: "Did England take control?"
+1. **0:00** — Open http://127.0.0.1:4317. Hand over the dugout decision. At 85:00 it's 1–1. Both choices ask: "Did England take control?"
 2. **0:25** — Open **Show work**. Claude selects evidence via the Messages API. The Agent SDK writes the verdict; the server rejects shot IDs outside the replay. Select a cited shot to see its build-up.
 3. **0:55** — Compare the 12:52 either side of Palmer's equaliser: Spain go from 12 to 45 completed passes starting in midfield; England from 20 to 8. This measures ball circulation, not possession or pressing. The separate ClickHouse/chDB chart uses rolling five-minute windows.
-4. **1:20** — Choose **See the next 60s**. Oyarzabal scores at 85:56. Compare the goal with the answer captured at 85:00, not a prediction made with hindsight.
-5. **1:45** — **Save moment**. Today it's a European final. Tomorrow it's the game your friends played last Tuesday.
+4. **1:20** — Choose **Play the next minute**. Compare what happens with the read captured at 85:00. This is evidence, not a prediction.
+5. **1:45** — **Keep this moment** and move **From Berlin to Tuesday night**. Today it's a European final. Tomorrow it's the game your friends played last Tuesday.
 
 ## Credits
 

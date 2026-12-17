@@ -64,7 +64,7 @@ function shotWithBuildUp(s, rows) {
   return { ...s, xg: round(s.xg), sequence };
 }
 
-export function evidence(at) {
+export function evidence(at, midfield = windows) {
   if (!Number.isInteger(at) || at < half || at > 5641) throw new RangeError('Outside second half');
   const rows = actions.filter(e => e.t <= at);
   const shots = rows.filter(e => e.kind === 'Shot').map(s => shotWithBuildUp(s, rows));
@@ -74,7 +74,7 @@ export function evidence(at) {
   const start = equaliser?.t ?? Math.max(half, at - 600);
   const before = Math.max(half, start - (at - start));
   const stats = statsFor(rows.filter(e => e.t > start));
-  const curve = windows.slice(0, at - half + 1).filter(p => p.t % 30 === 0 || p.t === at);
+  const curve = midfield.slice(0, at - half + 1).filter(p => p.t % 30 === 0 || p.t === at);
   return {
     at, start, score, stats, shots, curve,
     previous: { start: before, end: start, stats: statsFor(rows.filter(e => e.t > before && e.t <= start)) },
@@ -144,8 +144,8 @@ export function localInsight(match, question = '') {
     `Since ${clock(start)}, Spain have ${spain.shots} shots to England's ${england.shots}. The latest came from ${last.player} at ${clock(last.t)}.`);
 }
 
-export function snapshot(at) {
-  const match = evidence(at);
+export function snapshot(at, midfield = windows) {
+  const match = evidence(at, midfield);
   const { start, score, stats, shots, curve, previous } = match;
   return { at, start, score, stats, shots, curve, previous, insight: localInsight(match) };
 }
